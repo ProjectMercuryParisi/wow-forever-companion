@@ -55,6 +55,130 @@ local function bagSnapshot(ids)
   end
   return result
 end
+
+-- Each optional collector is isolated from the proven inventory scanner.
+local function optional(c,key,fn)
+  local ok,result=pcall(fn)
+  c.capabilities=c.capabilities or {}
+  c.capabilities[key]=ok and result~=nil and "captured" or (ok and "unavailable" or "error")
+  if ok and result~=nil then c[key]=result; c[key.."At"]=time() end
+end
+local function experience()
+  if not UnitXP or not UnitXPMax then return end
+  return {current=UnitXP("player"),maximum=UnitXPMax("player"),rested=GetXPExhaustion and GetXPExhaustion() or 0}
+end
+local function questLog()
+  local out={}
+  if C_QuestLog and C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetInfo then
+    for i=1,C_QuestLog.GetNumQuestLogEntries() do
+      local q=C_QuestLog.GetInfo(i)
+      if q and not q.isHeader and q.questID then
+        local row={id=q.questID,title=q.title,level=q.level,complete=q.isComplete==true}
+        if C_QuestLog.IsComplete then row.complete=C_QuestLog.IsComplete(q.questID) end
+        if C_QuestLog.GetQuestObjectives then row.objectives=C_QuestLog.GetQuestObjectives(q.questID) end
+        out[tostring(q.questID)]=row
+      end
+    end
+    return out
+  elseif GetNumQuestLogEntries and GetQuestLogTitle then
+    for i=1,GetNumQuestLogEntries() do
+      local title,level,_,header,_,complete,_,id=GetQuestLogTitle(i)
+      if title and not header then out[tostring(id or i)]={id=id,title=title,level=level,complete=complete==1} end
+    end
+    return out
+  end
+end
+local function completedQuests()
+  if C_QuestLog and C_QuestLog.GetAllCompletedQuestIDs then
+    local out={}
+    local ids=C_QuestLog.GetAllCompletedQuestIDs()
+    if type(ids)~="table" then return end
+    for _,id in pairs(ids) do if type(id)=="number" then out[tostring(id)]=true end end
+    return out
+  end
+end
+local function talents()
+  if not GetNumTalentTabs or not GetNumTalents or not GetTalentInfo then return end
+  local out={}
+  for tab=1,GetNumTalentTabs() do
+    local name=GetTalentTabInfo and GetTalentTabInfo(tab) or ("Tree "..tab)
+    for i=1,GetNumTalents(tab) do
+      local n,_,tier,column,rank,maxRank=GetTalentInfo(tab,i)
+      if n and type(rank)=="number" and type(maxRank)=="number" then
+        out[tab..":"..i]={name=n,tree=name,tier=tier,column=column,rank=rank,maxRank=maxRank}
+      end
+    end
+  end
+  return out
+end
+local function recipes(c)
+  local api=C_TradeSkillUI
+  if api and api.GetAllRecipeIDs and api.GetRecipeInfo then
+    if api.IsTradeSkillReady and not api.IsTradeSkillReady() then return end
+    if api.IsTradeSkillLinked and api.IsTradeSkillLinked() then return end
+    if api.IsTradeSkillGuild and api.IsTradeSkillGuild() then return end
+    local profession
+    if api.GetBaseProfessionInfo then local p=api.GetBaseProfessionInfo(); if type(p)=="table" then profession=p.professionName end end
+    if not profession and api.GetTradeSkillLine then local _,name=api.GetTradeSkillLine(); profession=name end
+    if not profession or profession=="" or profession=="UNKNOWN" then return end
+    local out={}
+    for _,id in pairs(api.GetAllRecipeIDs() or {}) do
+      local r=api.GetRecipeInfo(id)
+      if r and r.learned and r.name then
+        local row={id=id,name=r.name,learned=true,difficulty=r.relativeDifficulty,reagents={}}
+        if api.GetRecipeSchematic then
+          local s=api.GetRecipeSchematic(id,false)
+          if s then
+            row.outputItemID=s.outputItemID; row.quantityMin=s.quantityMin; row.quantityMax=s.quantityMax
+            for i,slot in ipairs(s.reagentSlotSchematics or {}) do
+              local alternatives={}
+              for j,reagent in ipairs(slot.reagents or {}) do
+                if reagent.itemID then
+                  local itemName=GetItemInfo and GetItemInfo(reagent.itemID)
+                  alternatives[tostring(j)]={id=reagent.itemID,name=itemName or ("Item "..reagent.itemID)}
+                end
+              end
+              row.reagents[tostring(i)]={quantity=slot.quantityRequired,alternatives=alternatives,required=slot.required}
+            end
+          end
+        elseif api.GetRecipeNumReagents and api.GetRecipeReagentInfo then
+          for i=1,api.GetRecipeNumReagents(id) do
+            local name,_,qty=api.GetRecipeReagentInfo(id,i)
+            local link=api.GetRecipeReagentItemLink and api.GetRecipeReagentItemLink(id,i)
+            local itemID=link and tonumber(link:match("item:(%d+)"))
+            row.reagents[tostring(i)]={quantity=qty,alternatives={["1"]={id=itemID,name=name}},required=true}
+          end
+        end
+        out[tostring(id)]=row
+      end
+    end
+    if next(out) then
+      c.recipes=c.recipes or {}; c.recipes[profession]={items=out,updatedAt=time()}; return true
+    end
+  elseif GetTradeSkillLine and GetNumTradeSkills and GetTradeSkillInfo then
+    local profession=GetTradeSkillLine()
+    if not profession or profession=="UNKNOWN" then return end
+    local out={}
+    for i=1,GetNumTradeSkills() do
+      local name,kind=GetTradeSkillInfo(i)
+      if name and kind~="header" and kind~="subheader" then
+        local row={name=name,difficulty=kind,learned=true,reagents={}}
+        local link=GetTradeSkillItemLink and GetTradeSkillItemLink(i)
+        row.outputItemID=link and tonumber(link:match("item:(%d+)"))
+        if GetTradeSkillNumReagents and GetTradeSkillReagentInfo then
+          for j=1,GetTradeSkillNumReagents(i) do
+            local reagent,_,qty=GetTradeSkillReagentInfo(i,j)
+            local rlink=GetTradeSkillReagentItemLink and GetTradeSkillReagentItemLink(i,j)
+            row.reagents[tostring(j)]={quantity=qty,required=true,alternatives={["1"]={name=reagent,id=rlink and tonumber(rlink:match("item:(%d+)"))}}}
+          end
+        end
+        out[name]=row
+      end
+    end
+    if next(out) then c.recipes=c.recipes or {};c.recipes[profession]={items=out,updatedAt=time()};return true end
+  end
+end
+
 local function scan()
   if not ready then return end
   local key,name,realm=identity()
@@ -76,6 +200,18 @@ local function scan()
     if entry then entry.slot=slot; gear[tostring(slot)]=entry end
   end
   c.gear=gear
+  optional(c,"experience",experience)
+  optional(c,"quests",questLog)
+  optional(c,"completedQuests",completedQuests)
+  optional(c,"talents",talents)
+  optional(c,"recipeScan",function() return recipes(c) end)
+  for _,entry in pairs(gear) do
+    local ok,stats=pcall(function()
+      if C_Item and C_Item.GetItemStats then return C_Item.GetItemStats(entry.link) end
+      if GetItemStats then return GetItemStats(entry.link) end
+    end)
+    if ok and type(stats)=="table" then entry.stats=stats end
+  end
   if bankOpen then
     local bankIds={-1}
     local first=(NUM_BAG_SLOTS or 4)+1
@@ -122,7 +258,7 @@ frame:SetScript("OnEvent",function(self,event,arg)
   elseif event=="PLAYER_LOGOUT" then safeScan()
   else schedule() end
 end)
-for _,event in ipairs({"ADDON_LOADED","PLAYER_ENTERING_WORLD","PLAYER_LOGOUT","BAG_UPDATE","BAG_UPDATE_DELAYED","BANKFRAME_OPENED","BANKFRAME_CLOSED","PLAYERBANKSLOTS_CHANGED","PLAYERBANKBAGSLOTS_CHANGED","PLAYER_EQUIPMENT_CHANGED","PLAYER_MONEY","PLAYER_LEVEL_UP","SKILL_LINES_CHANGED","CHAT_MSG_SKILL"}) do pcall(frame.RegisterEvent,frame,event) end
+for _,event in ipairs({"ADDON_LOADED","PLAYER_ENTERING_WORLD","PLAYER_LOGOUT","BAG_UPDATE","BAG_UPDATE_DELAYED","BANKFRAME_OPENED","BANKFRAME_CLOSED","PLAYERBANKSLOTS_CHANGED","PLAYERBANKBAGSLOTS_CHANGED","PLAYER_EQUIPMENT_CHANGED","PLAYER_MONEY","PLAYER_LEVEL_UP","SKILL_LINES_CHANGED","CHAT_MSG_SKILL","QUEST_LOG_UPDATE","QUEST_TURNED_IN","PLAYER_XP_UPDATE","UPDATE_EXHAUSTION","PLAYER_TALENT_UPDATE","CHARACTER_POINTS_CHANGED","TRADE_SKILL_SHOW","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_DATA_SOURCE_CHANGED","TRADE_SKILL_UPDATE","TRADE_SKILL_CLOSE"}) do pcall(frame.RegisterEvent,frame,event) end
 SLASH_FOREVERCOMPANIONSYNC1="/fcs"
 SlashCmdList["FOREVERCOMPANIONSYNC"]=function()
   safeScan()
