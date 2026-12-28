@@ -208,6 +208,30 @@ end
 
 -- Enrich saved snapshots even after closing the bank or profession window.
 -- This does not change quantities, locations, or bank scan timestamps.
+local function auctionPrice(id)
+  if not Auctionator or not Auctionator.API or not Auctionator.API.v1 then return end
+  local api=Auctionator.API.v1
+  if not api.GetAuctionPriceByItemID then return end
+  local ok,price=pcall(api.GetAuctionPriceByItemID,"ForeverCompanionSync",id)
+  if ok and type(price)=="number" and price>0 then return price end
+end
+local function marketSnapshot(c)
+  local ids={}
+  for _,kind in ipairs({"bags","bank","gear"}) do
+    for _,x in pairs(c[kind] or {}) do if x.id then ids[x.id]=true end end
+  end
+  for _,p in pairs(c.recipes or {}) do
+    for _,r in pairs(p.items or {}) do
+      if r.outputItemID then ids[r.outputItemID]=true end
+      for _,slot in pairs(r.reagents or {}) do
+        for _,a in pairs(slot.alternatives or {}) do if a.id then ids[a.id]=true end end
+      end
+    end
+  end
+  local out={}
+  for id in pairs(ids) do local price=auctionPrice(id);if price then out[tostring(id)]=price end end
+  if next(out) then return out end
+end
 local function enrich(c)
   for _,kind in ipairs({"bags","bank","gear"}) do
     for _,entry in pairs(c[kind] or {}) do
@@ -286,6 +310,7 @@ local function scan()
   end
   if next(professions) then c.professions=professions end
   for _,saved in pairs(db.characters) do pcall(enrich,saved) end
+  optional(c,"marketPrices",function() return marketSnapshot(c) end)
   db.exportJSON=json({schema=1,characters=db.characters})
 end
 local function safeScan()
