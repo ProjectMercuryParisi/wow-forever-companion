@@ -1073,3 +1073,650 @@ window.DUNGEONS = [
     "partial": true
   }
 ];
+
+window.DUNGEONS.push(...[
+  {
+    "name": "Uldaman",
+    "min": 41,
+    "max": 51,
+    "level": 44,
+    "zone": "Badlands",
+    "slug": "uldaman",
+    "fresh": 0,
+    "partial": true,
+    "a": [
+      [
+        "The Lost Dwarves",
+        "Prospector Stormpike, Ironforge",
+        "Find dwarves"
+      ],
+      [
+        "The Hidden Chamber",
+        "Baelog, inside",
+        "Open chamber"
+      ],
+      [
+        "The Shattered Necklace",
+        "Item drop",
+        "Follow necklace chain"
+      ],
+      [
+        "Reclaimed Treasures",
+        "Krom Stoutarm, Ironforge",
+        "Retrieve treasure"
+      ],
+      [
+        "A Sign of Hope",
+        "Crumpled Map, Badlands",
+        "Find Ryedol"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Bring necklace chain and check faction quests",
+      "Combine Staff of Prehistoria components",
+      "Speak to Lore Keeper of Norgannon after Archaedas"
+    ],
+    "boss": [
+      "Revelosh",
+      "Ironaya",
+      "Ancient Stone Keeper",
+      "Galgann Firehammer",
+      "Grimlok",
+      "Archaedas"
+    ],
+    "loot": [
+      "Stoneslayer",
+      "Grimlok's Charge"
+    ],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Zul'Farrak",
+    "min": 44,
+    "max": 54,
+    "level": 46,
+    "zone": "Tanaris",
+    "slug": "zul-farrak",
+    "fresh": 0,
+    "partial": true,
+    "a": [
+      [
+        "Divino-matic Rod",
+        "Chief Engineer Bilgewhizzle, Gadgetzan",
+        "Retrieve rod"
+      ],
+      [
+        "Scarab Shells",
+        "Tran'rek, Gadgetzan",
+        "Collect shells"
+      ],
+      [
+        "Troll Temper",
+        "Trenton Lighthammer, Gadgetzan",
+        "Collect temper"
+      ],
+      [
+        "The Prophecy of Mosh'aru",
+        "Yeh'kinya, Steamwheedle Port",
+        "Collect tablets"
+      ],
+      [
+        "Tiara of the Deep",
+        "Tabetha, Dustwallow",
+        "Retrieve tiara"
+      ],
+      [
+        "Gahz'rilla",
+        "Wizzle Brassbolts, Shimmering Flats",
+        "Kill Gahz'rilla"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Complete Screecher Spirits before Prophecy",
+      "Obtain Mallet of Zul'Farrak if required",
+      "Finish pyramid event"
+    ],
+    "boss": [
+      "Antu'sul",
+      "Theka",
+      "Witch Doctor Zum'rah",
+      "Nekrum",
+      "Shadowpriest Sezz'ziz",
+      "Gahz'rilla",
+      "Chief Ukorz Sandscalp"
+    ],
+    "loot": [
+      "Carrot on a Stick",
+      "Jang'thraze",
+      "Sang'thraze"
+    ],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Maraudon",
+    "min": 46,
+    "max": 55,
+    "level": 49,
+    "zone": "Desolace",
+    "slug": "maraudon",
+    "fresh": 0,
+    "partial": true,
+    "a": [
+      [
+        "Corruption of Earth and Seed",
+        "Keeper Marandis, Nijel's Point",
+        "Kill Princess"
+      ],
+      [
+        "Legends of Maraudon",
+        "Cavindra, entrance",
+        "Gather scepter parts"
+      ],
+      [
+        "The Pariah's Instructions",
+        "Centaur Pariah, Desolace",
+        "Collect gems"
+      ],
+      [
+        "Vyletongue Corruption",
+        "Talendria, Nijel's Point",
+        "Cleanse plants"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Collect both wing objectives",
+      "Complete scepter chain for shortcut"
+    ],
+    "boss": [
+      "Noxxion",
+      "Razorlash",
+      "Lord Vyletongue",
+      "Celebras",
+      "Landslide",
+      "Tinkerer Gizlock",
+      "Rotgrip",
+      "Princess Theradras"
+    ],
+    "loot": [
+      "Blackstone Ring",
+      "Inventor's Focal Sword",
+      "Mark of the Chosen"
+    ],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Alcaz Prison",
+    "min": 48,
+    "max": 53,
+    "level": 50,
+    "zone": "Alcaz Island, Dustwallow Marsh",
+    "slug": "alcaz-prison",
+    "fresh": 1,
+    "partial": true,
+    "a": [],
+    "h": [],
+    "prep": [
+      "Check faction quest guide before traveling to island"
+    ],
+    "boss": [],
+    "loot": [],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Sunken Temple",
+    "min": 50,
+    "max": 60,
+    "level": 52,
+    "zone": "Swamp of Sorrows",
+    "slug": "sunken-temple",
+    "fresh": 0,
+    "partial": true,
+    "a": [
+      [
+        "Into the Temple of Atal'Hakkar",
+        "Brohann Caskbelly, Stormwind",
+        "Collect tablets"
+      ],
+      [
+        "The Essence of Eranikus",
+        "Boss drop",
+        "Follow quest"
+      ],
+      [
+        "Jammal'an the Prophet",
+        "Atal'ai Exile, Hinterlands",
+        "Kill prophet"
+      ],
+      [
+        "The God Hakkar",
+        "Yeh'kinya, Tanaris",
+        "Complete egg chain"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Check level 50 class quests",
+      "Complete relevant ZF and Hakkar prerequisites"
+    ],
+    "boss": [
+      "Atal'alarion",
+      "Jammal'an",
+      "Avatar of Hakkar",
+      "Shade of Eranikus"
+    ],
+    "loot": [
+      "Dragon's Call"
+    ],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Blackrock Depths",
+    "min": 52,
+    "max": 60,
+    "level": 55,
+    "zone": "Blackrock Mountain",
+    "slug": "blackrock-depths",
+    "fresh": 0,
+    "partial": true,
+    "a": [
+      [
+        "Dark Iron Legacy",
+        "Franclorn Forgewright, Blackrock Mountain (ghost)",
+        "Obtain Shadowforge Key"
+      ],
+      [
+        "The Heart of the Mountain",
+        "Maxwort Uberglint, Burning Steppes",
+        "Retrieve gem"
+      ],
+      [
+        "The Good Stuff",
+        "Oralius, Burning Steppes",
+        "Collect items"
+      ],
+      [
+        "Marshal Windsor",
+        "Alliance chain, Burning Steppes",
+        "Find Windsor"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Check Molten Core attunement and Alliance Onyxia chain",
+      "Bring materials for relevant quests",
+      "Plan separate prison and emperor runs"
+    ],
+    "boss": [
+      "High Interrogator Gerstahn",
+      "Lord Roccor",
+      "Ring of Law",
+      "General Angerforge",
+      "Golem Lord Argelmach",
+      "Phalanx",
+      "Ambassador Flamelash",
+      "Magmus",
+      "Emperor Dagran Thaurissan"
+    ],
+    "loot": [
+      "Hand of Justice",
+      "Ironfoe",
+      "Force of Will"
+    ],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Dire Maul: East",
+    "min": 54,
+    "max": 60,
+    "level": 55,
+    "zone": "Feralas",
+    "slug": "dire-maul-east",
+    "fresh": 0,
+    "partial": true,
+    "a": [
+      [
+        "Pusillin and the Elder Azj'Tordin",
+        "Azj'Tordin, Feralas",
+        "Chase Pusillin"
+      ],
+      [
+        "Lethtendris's Web",
+        "Latronicus Moonspear, Feathermoon",
+        "Collect web"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Chase Pusillin for Crescent Key"
+    ],
+    "boss": [
+      "Pusillin",
+      "Hydrospawn",
+      "Lethtendris",
+      "Zevrim Thornhoof",
+      "Alzzin the Wildshaper"
+    ],
+    "loot": [
+      "Crescent Key"
+    ],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Blackmaw Hold",
+    "min": 55,
+    "max": 60,
+    "level": 57,
+    "zone": "Azshara",
+    "slug": "blackmaw-hold",
+    "fresh": 1,
+    "partial": true,
+    "a": [],
+    "h": [],
+    "prep": [
+      "Check faction quest guide and entrance requirements"
+    ],
+    "boss": [],
+    "loot": [],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Lower Blackrock Spire",
+    "min": 55,
+    "max": 60,
+    "level": 57,
+    "zone": "Blackrock Mountain",
+    "slug": "lower-blackrock-spire",
+    "fresh": 0,
+    "partial": true,
+    "a": [
+      [
+        "Seal of Ascension",
+        "Vaelan, inside LBRS",
+        "Collect gems and seal"
+      ],
+      [
+        "Mother's Milk",
+        "Ragged John, Burning Steppes",
+        "Spider venom objective"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Collect UBRS key components",
+      "Check quest chains in Burning Steppes and faction hubs"
+    ],
+    "boss": [
+      "Highlord Omokk",
+      "Shadow Hunter Vosh'gajin",
+      "War Master Voone",
+      "Mother Smolderweb",
+      "Halycon",
+      "Gizrul",
+      "Overlord Wyrmthalak"
+    ],
+    "loot": [
+      "Smolderweb's Eye",
+      "Seal of Ascension"
+    ],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Dire Maul: North",
+    "min": 56,
+    "max": 60,
+    "level": 58,
+    "zone": "Feralas",
+    "slug": "dire-maul-north",
+    "fresh": 0,
+    "partial": true,
+    "a": [
+      [
+        "The Gordok Ogre Suit",
+        "Knot Thimblejack, inside",
+        "Gather suit materials"
+      ],
+      [
+        "Free Knot!",
+        "Knot, inside",
+        "Obtain key"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Bring Crescent Key or access alternative",
+      "For Tribute avoid killing optional bosses",
+      "Bring materials for trap and disguise"
+    ],
+    "boss": [
+      "Guard Mol'dar",
+      "Stomper Kreeg",
+      "Guard Fengus",
+      "Guard Slip'kik",
+      "Captain Kromcrush",
+      "King Gordok"
+    ],
+    "loot": [
+      "Tribute chest rewards"
+    ],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Dire Maul: West",
+    "min": 56,
+    "max": 60,
+    "level": 58,
+    "zone": "Feralas",
+    "slug": "dire-maul-west",
+    "fresh": 0,
+    "partial": true,
+    "a": [
+      [
+        "The Madness Within",
+        "Shen'dralar Ancient, inside",
+        "Kill Immol'thar and prince"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Bring Crescent Key",
+      "Deactivate five pylons"
+    ],
+    "boss": [
+      "Tendris Warpwood",
+      "Illyanna Ravenoak",
+      "Magister Kalendris",
+      "Immol'thar",
+      "Prince Tortheldrin"
+    ],
+    "loot": [
+      "Mindtap Talisman"
+    ],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Scholomance",
+    "min": 58,
+    "max": 60,
+    "level": 60,
+    "zone": "Western Plaguelands",
+    "slug": "scholomance",
+    "fresh": 0,
+    "partial": true,
+    "a": [
+      [
+        "The Key to Scholomance",
+        "Faction quest chain",
+        "Obtain Skeleton Key"
+      ],
+      [
+        "Doctor Theolen Krastinov, the Butcher",
+        "Eva Sarkhoff, Caer Darrow",
+        "Kill doctor"
+      ],
+      [
+        "Kirtonos the Herald",
+        "Eva Sarkhoff chain",
+        "Summon Kirtonos"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Complete access chain or arrange access",
+      "Check Caer Darrow quests"
+    ],
+    "boss": [
+      "Kirtonos",
+      "Jandice Barov",
+      "Rattlegore",
+      "Ras Frostwhisper",
+      "Darkmaster Gandling"
+    ],
+    "loot": [
+      "Class set pieces"
+    ],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Shaper's Terrace",
+    "min": 58,
+    "max": 60,
+    "level": 60,
+    "zone": "Un'Goro Crater",
+    "slug": "shapers-terrace",
+    "fresh": 1,
+    "partial": true,
+    "a": [],
+    "h": [],
+    "prep": [
+      "Check guide for four power crystals and boss summon requirements"
+    ],
+    "boss": [],
+    "loot": [],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Stratholme: Main Gate",
+    "min": 58,
+    "max": 60,
+    "level": 60,
+    "zone": "Eastern Plaguelands",
+    "slug": "stratholme",
+    "fresh": 0,
+    "partial": true,
+    "a": [
+      [
+        "The Great Fras Siabi",
+        "Smokey LaRue, Light's Hope Chapel",
+        "Retrieve tobacco"
+      ],
+      [
+        "Of Love and Family",
+        "Tirion Fordring chain",
+        "Retrieve painting"
+      ],
+      [
+        "The Archivist",
+        "Duke Nicholas Zverenhoff, Light's Hope",
+        "Kill archivist"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Complete Tirion chain",
+      "Check Argent Dawn quests"
+    ],
+    "boss": [
+      "Timmy the Cruel",
+      "Cannon Master Willey",
+      "Archivist Galford",
+      "Balnazzar"
+    ],
+    "loot": [
+      "Crimson Felt Hat"
+    ],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Stratholme: Service Gate",
+    "min": 58,
+    "max": 60,
+    "level": 60,
+    "zone": "Eastern Plaguelands",
+    "slug": "stratholme-service-gate",
+    "fresh": 0,
+    "partial": true,
+    "a": [
+      [
+        "The Restless Souls",
+        "Egan, Eastern Plaguelands",
+        "Free spirits"
+      ],
+      [
+        "Above and Beyond",
+        "Duke Nicholas Zverenhoff chain",
+        "Kill Baron"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Obtain Key to the City or use main gate route",
+      "Bring Argent Dawn Commission if applicable"
+    ],
+    "boss": [
+      "Baroness Anastari",
+      "Nerub'enkan",
+      "Maleki the Pallid",
+      "Magistrate Barthilas",
+      "Ramstein",
+      "Baron Rivendare"
+    ],
+    "loot": [
+      "Baron mount",
+      "Class set pieces"
+    ],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  },
+  {
+    "name": "Upper Blackrock Spire",
+    "min": 59,
+    "max": 60,
+    "level": 60,
+    "zone": "Blackrock Mountain",
+    "slug": "upper-blackrock-spire",
+    "fresh": 0,
+    "partial": true,
+    "a": [
+      [
+        "Blackhand's Command",
+        "Scarshield Quartermaster drop",
+        "BWL attunement"
+      ],
+      [
+        "General Drakkisath's Demise",
+        "Marshal Maxwell, Burning Steppes",
+        "Kill Drakkisath"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Arrange Seal of Ascension access",
+      "Check raid attunement chains",
+      "Confirm group size"
+    ],
+    "boss": [
+      "Pyroguard Emberseer",
+      "Solakar Flamewreath",
+      "Warchief Rend Blackhand",
+      "The Beast",
+      "General Drakkisath"
+    ],
+    "loot": [
+      "Dal'Rend weapons",
+      "Class set pieces"
+    ],
+    "source": "https://wow-intel.com/wow-forever/dungeons.html"
+  }
+]);
