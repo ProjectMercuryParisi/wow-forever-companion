@@ -1,0 +1,1075 @@
+window.DUNGEONS = [
+  {
+    "name": "Hall of Thanes",
+    "min": 13,
+    "max": 20,
+    "level": 15,
+    "zone": "Old Ironforge",
+    "fresh": 1,
+    "slug": "hall-of-thanes",
+    "a": [
+      [
+        "Important Heirlooms",
+        "Thom Filch, Ironforge 32.6,44.6",
+        "8 heirlooms"
+      ],
+      [
+        "The Restless Dead",
+        "Afadra Dunwall, Ironforge 34,48.8",
+        "15 apparitions and 10 souls"
+      ],
+      [
+        "Old Ironforge Incursion",
+        "Earthseer Farsen, Dun Morogh 64.8,58.4",
+        "Kill Durgen"
+      ],
+      [
+        "An Ancient Grudge",
+        "Ghostly Attendant, inside",
+        "Kill Faldrim"
+      ],
+      [
+        "The Treaty of Understanding",
+        "Final room tablet",
+        "Collect tablet"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Loot Dark Iron Map from spies near Ironband's Compound",
+      "Complete Underground Map",
+      "Pick up city quests"
+    ],
+    "boss": [
+      "Faldrim Anvilmar",
+      "Durgen Dirgehammer"
+    ],
+    "loot": [
+      "Calibrated Blunderbuss",
+      "Ironforge Greathammer",
+      "Dwarven Tome",
+      "Catacomb Cloak"
+    ],
+    "partial": false
+  },
+  {
+    "name": "Ragefire Chasm",
+    "min": 13,
+    "max": 18,
+    "level": 15,
+    "zone": "Orgrimmar",
+    "fresh": 0,
+    "slug": "ragefire-chasm",
+    "a": [],
+    "h": [
+      [
+        "Hidden Enemies",
+        "Thrall, Orgrimmar",
+        "Kill Jergosh and Bazzalan"
+      ],
+      [
+        "Slaying the Beast",
+        "Neeru Fireblade, Orgrimmar",
+        "Kill Taragaman"
+      ],
+      [
+        "Testing an Enemy's Strength",
+        "Rahauro, Thunder Bluff",
+        "Kill troggs"
+      ],
+      [
+        "Searching for the Lost Satchel",
+        "Rahauro, Thunder Bluff",
+        "Find satchel"
+      ],
+      [
+        "The Power to Destroy...",
+        "Varimathras, Undercity",
+        "Collect books"
+      ]
+    ],
+    "prep": [
+      "Horde: complete earlier Hidden Enemies quests"
+    ],
+    "boss": [
+      "Oggleflint",
+      "Taragaman the Hungerer",
+      "Jergosh the Invoker",
+      "Bazzalan"
+    ],
+    "loot": [],
+    "partial": false
+  },
+  {
+    "name": "Ruins of Lordaeron",
+    "min": 15,
+    "max": 22,
+    "level": 18,
+    "zone": "Tirisfal Glades",
+    "fresh": 1,
+    "slug": "ruins-of-lordaeron",
+    "a": [
+      [
+        "Abominable Creatures",
+        "Captain Truman, entrance",
+        "Complete kill objectives"
+      ]
+    ],
+    "h": [
+      [
+        "A Frightened Request",
+        "Tabitha Heartweaver, Silverpine 44.5,43",
+        "Find husband"
+      ],
+      [
+        "Crest of Lordaeron",
+        "Inside dungeon",
+        "Collect crest"
+      ]
+    ],
+    "prep": [
+      "Speak to entrance NPCs",
+      "Consult full guide for remaining quests"
+    ],
+    "boss": [
+      "Rath'mael"
+    ],
+    "loot": [],
+    "partial": true
+  },
+  {
+    "name": "Wailing Caverns",
+    "min": 15,
+    "max": 24,
+    "level": 20,
+    "zone": "The Barrens",
+    "fresh": 0,
+    "slug": "wailing-caverns",
+    "a": [
+      [
+        "Deviate Hides",
+        "Nalpak, cave above entrance",
+        "Collect hides"
+      ],
+      [
+        "Deviate Eradication",
+        "Ebru, cave above entrance",
+        "Kill Deviates"
+      ],
+      [
+        "Trouble at the Docks",
+        "Crane Operator Bigglefuzz, Ratchet",
+        "Retrieve stolen item"
+      ],
+      [
+        "Smart Drinks",
+        "Mebok Mizzyrix, Ratchet",
+        "Collect Wailing Essence"
+      ],
+      [
+        "The Glowing Shard",
+        "Mutanus drop",
+        "Follow quest chain"
+      ]
+    ],
+    "h": [
+      [
+        "Leaders of the Fang",
+        "Nara Wildmane, Thunder Bluff",
+        "Kill four Fang leaders"
+      ],
+      [
+        "Serpentbloom",
+        "Apothecary Zamah, Thunder Bluff",
+        "Collect flowers"
+      ]
+    ],
+    "prep": [
+      "Visit Ratchet and cave above entrance",
+      "Return to Disciple of Naralex after four Fang leaders",
+      "Finish awakening event"
+    ],
+    "boss": [
+      "Lady Anacondra",
+      "Lord Cobrahn",
+      "Lord Pythas",
+      "Lord Serpentis",
+      "Kresh",
+      "Skum",
+      "Verdan the Everliving",
+      "Mutanus the Devourer"
+    ],
+    "loot": [
+      "Venomstrike",
+      "Leggings of the Fang",
+      "Stinging Viper",
+      "Kresh's Back",
+      "Living Root",
+      "Deep Fathom Ring"
+    ],
+    "partial": false
+  },
+  {
+    "name": "Deadmines",
+    "min": 17,
+    "max": 26,
+    "level": 20,
+    "zone": "Moonbrook, Westfall",
+    "fresh": 0,
+    "slug": "deadmines",
+    "a": [
+      [
+        "The Defias Brotherhood",
+        "Gryan Stoutmantle, Sentinel Hill",
+        "VanCleef's head"
+      ],
+      [
+        "Red Silk Bandanas",
+        "Scout Riell, Sentinel Hill",
+        "Collect bandanas"
+      ],
+      [
+        "Collecting Memories",
+        "Wilder Thistlenettle, Stormwind 70.2,40.8",
+        "Collect union cards outside instance"
+      ],
+      [
+        "Oh Brother...",
+        "Wilder Thistlenettle, Stormwind",
+        "Retrieve badge outside instance"
+      ],
+      [
+        "Underground Assault",
+        "Shoni the Shilent, Stormwind 62.6,34.2",
+        "Sneed component"
+      ],
+      [
+        "The Unsent Letter",
+        "VanCleef drop",
+        "Start Stockades chain"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Complete Defias Brotherhood investigation and traitor escort",
+      "Collect Stormwind quests",
+      "Complete Wilder quests outside portal",
+      "Loot VanCleef letter"
+    ],
+    "boss": [
+      "Rhahk'Zor",
+      "Sneed",
+      "Gilnid",
+      "Mr. Smite",
+      "Captain Greenskin",
+      "Edwin VanCleef",
+      "Cookie"
+    ],
+    "loot": [
+      "Tunic of Westfall",
+      "Chausses of Westfall",
+      "Staff of Westfall",
+      "Smite's Mighty Hammer",
+      "Cruel Barb",
+      "Blackened Defias Armor",
+      "Emberstone Staff",
+      "Cookie's Stirring Rod"
+    ],
+    "partial": false
+  },
+  {
+    "name": "Shadowfang Keep",
+    "min": 20,
+    "max": 30,
+    "level": 24,
+    "zone": "Silverpine Forest",
+    "fresh": 0,
+    "slug": "shadowfang-keep",
+    "a": [
+      [
+        "The Test of Righteousness",
+        "Paladin class chain",
+        "Collect weapon material"
+      ],
+      [
+        "Warlock class objectives",
+        "Class trainer chain",
+        "Verify applicable quest"
+      ]
+    ],
+    "h": [
+      [
+        "The Book of Ur",
+        "Keeper Bel'dugur, Undercity",
+        "Collect book"
+      ],
+      [
+        "Deathstalkers in Shadowfang",
+        "High Executor Hadrec, Sepulcher",
+        "Find Deathstalkers"
+      ],
+      [
+        "Arugal Must Die",
+        "Dalar Dawnweaver, Sepulcher",
+        "Kill Arugal"
+      ]
+    ],
+    "prep": [
+      "Check class chain prerequisites and Forever Alliance additions"
+    ],
+    "boss": [
+      "Rethilgore",
+      "Razorclaw the Butcher",
+      "Baron Silverlaine",
+      "Commander Springvale",
+      "Odo the Blindwatcher",
+      "Fenrus the Devourer",
+      "Wolf Master Nandos",
+      "Archmage Arugal"
+    ],
+    "loot": [
+      "Robes of Arugal",
+      "Belt of Arugal",
+      "Feline Mantle",
+      "Meteor Shard",
+      "Commander's Crest",
+      "Odo's Ley Staff"
+    ],
+    "partial": true
+  },
+  {
+    "name": "Stockades",
+    "min": 24,
+    "max": 32,
+    "level": 26,
+    "zone": "Stormwind",
+    "fresh": 0,
+    "slug": "the-stockade",
+    "a": [
+      [
+        "The Stockade Riots",
+        "Warden Thelwater, Stormwind",
+        "Kill Bazil Thredd"
+      ],
+      [
+        "What Comes Around...",
+        "Guard Berton, Lakeshire",
+        "Kill Targorr"
+      ],
+      [
+        "Crime and Punishment",
+        "Councilman Millstipe, Darkshire",
+        "Kill Dextren Ward"
+      ],
+      [
+        "The Color of Blood",
+        "Nikova Raskol, Stormwind",
+        "Red Wool Bandanas"
+      ],
+      [
+        "Quell the Uprising",
+        "Warden Thelwater, Stormwind",
+        "Kill prisoners"
+      ],
+      [
+        "The Fury Runs Deep",
+        "Motley Garmason, Wetlands 49.6,18.2",
+        "Kill Kam Deepfury"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Complete Unsent Letter investigation",
+      "Complete The Dark Iron War in Wetlands",
+      "Visit Lakeshire and Darkshire",
+      "Finish post-dungeon investigation for Seal of Wrynn"
+    ],
+    "boss": [
+      "Targorr the Dread",
+      "Kam Deepfury",
+      "Hamhock",
+      "Bazil Thredd",
+      "Dextren Ward",
+      "Bruegal Ironknuckle (rare)"
+    ],
+    "loot": [
+      "Seal of Wrynn",
+      "Wool Cloth"
+    ],
+    "partial": false
+  },
+  {
+    "name": "Blackfathom Deeps",
+    "min": 24,
+    "max": 32,
+    "level": 27,
+    "zone": "Ashenvale",
+    "fresh": 0,
+    "slug": "blackfathom-deeps",
+    "a": [
+      [
+        "Knowledge in the Deeps",
+        "Gerrig Bonegrip, Ironforge",
+        "Lorgalis Manuscript"
+      ],
+      [
+        "Researching the Corruption",
+        "Gershala Nightwhisper, Auberdine 38.4,43",
+        "Brain stems"
+      ],
+      [
+        "Twilight Falls",
+        "Argent Guard Manados, Darnassus 55.2,23.6",
+        "Twilight Pendants"
+      ],
+      [
+        "In Search of Thaelrid",
+        "Darnassus",
+        "Find Thaelrid"
+      ],
+      [
+        "Blackfathom Villainy",
+        "Thaelrid, inside",
+        "Kill Kelris"
+      ]
+    ],
+    "h": [
+      [
+        "Allegiance to the Old Gods",
+        "Horde chain",
+        "Kill Lorgus Jett"
+      ],
+      [
+        "Amongst the Ruins",
+        "Je'neu Sancrea, Zoram Strand",
+        "Retrieve item"
+      ],
+      [
+        "The Essence of Aku'Mai",
+        "Je'neu Sancrea",
+        "Collect sapphires"
+      ],
+      [
+        "Blackfathom Villainy",
+        "Thaelrid, inside",
+        "Kill Kelris"
+      ]
+    ],
+    "prep": [
+      "Visit Ironforge, Auberdine, Darnassus",
+      "Find Thaelrid before Kelris",
+      "Activate altar flames in manageable waves"
+    ],
+    "boss": [
+      "Ghamoo-ra",
+      "Lady Sarevess",
+      "Gelihast",
+      "Lorgus Jett",
+      "Baron Aquanis",
+      "Twilight Lord Kelris",
+      "Old Serra'kis",
+      "Aku'mai"
+    ],
+    "loot": [
+      "Gravestone Scepter",
+      "Strike of the Hydra",
+      "Rod of the Sleepwalker",
+      "Naga Heartpiercer",
+      "Arctic Buckler",
+      "Tortoise Armor"
+    ],
+    "partial": false
+  },
+  {
+    "name": "Excavation Site",
+    "min": 26,
+    "max": 33,
+    "level": 28,
+    "zone": "Wetlands",
+    "fresh": 1,
+    "slug": "excavation-site-wetlands",
+    "a": [
+      [
+        "Lost Relic Carry",
+        "Titan Relic, Relic Guardian drop",
+        "Return to Prospector Whelgar"
+      ]
+    ],
+    "h": [
+      [
+        "Changing Tastes",
+        "Borstan, Orgrimmar",
+        "Cooking objective"
+      ]
+    ],
+    "prep": [
+      "Collect regional excavation quests using linked guide",
+      "Loot Titan Relic"
+    ],
+    "boss": [
+      "Relic Guardian"
+    ],
+    "loot": [
+      "Heavehammer",
+      "Healer's Staff",
+      "Explorer's League Dustcover",
+      "Ironwood Destroyer",
+      "Curl of Life",
+      "Recipe: Twice-Spiced Raptor Slice"
+    ],
+    "partial": true
+  },
+  {
+    "name": "City of Dalaran",
+    "min": 28,
+    "max": 35,
+    "level": 31,
+    "zone": "Alterac Mountains",
+    "fresh": 1,
+    "slug": "city-of-dalaran",
+    "a": [
+      [
+        "Dalaran access chain",
+        "Southshore",
+        "Obtain Sewer Key"
+      ],
+      [
+        "Arcane Mote objective",
+        "Shade of the Archmage",
+        "Collect mote if required"
+      ]
+    ],
+    "h": [
+      [
+        "Prison Break In",
+        "Magus Wordeen Voidglare, Tarren Mill",
+        "Start chain"
+      ],
+      [
+        "Key to the City",
+        "Follow-up",
+        "Obtain access"
+      ],
+      [
+        "Heart of Disruption",
+        "Follow-up",
+        "Dungeon objective"
+      ]
+    ],
+    "prep": [
+      "Complete key attunement",
+      "Alliance: investigate Southshore chain",
+      "Horde: start with Magus Wordeen Voidglare",
+      "Pick up Past Due for SM Library"
+    ],
+    "boss": [
+      "Shade of the Archmage"
+    ],
+    "loot": [
+      "Runebound Gloves",
+      "Enchanted Sandals",
+      "Battle Spaulders",
+      "Striking Staff"
+    ],
+    "partial": true
+  },
+  {
+    "name": "Gnomeregan",
+    "min": 29,
+    "max": 38,
+    "level": 33,
+    "zone": "Dun Morogh",
+    "fresh": 0,
+    "slug": "gnomeregan",
+    "a": [
+      [
+        "The Grand Betrayal",
+        "High Tinker Mekkatorque, Ironforge",
+        "Kill Thermaplugg"
+      ],
+      [
+        "Save Techbot's Brain!",
+        "Tinkmaster Overspark, Ironforge",
+        "Retrieve brain"
+      ],
+      [
+        "Essential Artificials",
+        "Klockmort Spannerspan, Ironforge",
+        "Collect parts"
+      ],
+      [
+        "Data Rescue",
+        "Master Mechanic Castpipe, Ironforge",
+        "Data card sequence"
+      ],
+      [
+        "Gnogaine",
+        "Ozzie Togglevolt, Dun Morogh 45.8,49.2",
+        "Preliminary collection"
+      ],
+      [
+        "The Only Cure is More Green Glow",
+        "Ozzie follow-up",
+        "Radioactive sample"
+      ],
+      [
+        "Gyrodrillmatic Excavationators",
+        "Shoni the Shilent, Stormwind",
+        "Collect components"
+      ],
+      [
+        "A Fine Mess",
+        "Kernobee, inside",
+        "Escort"
+      ],
+      [
+        "Grime-Encrusted Ring",
+        "Item drop",
+        "Begin ring quest"
+      ]
+    ],
+    "h": [],
+    "prep": [
+      "Complete Gnogaine before main clear",
+      "Visit Ironforge and Stormwind",
+      "Explore Clean Zone and obtain Workshop Key"
+    ],
+    "boss": [
+      "Grubbis",
+      "Viscous Fallout",
+      "Electrocutioner 6000",
+      "Crowd Pummeler 9-60",
+      "Dark Iron Ambassador (rare)",
+      "Mekgineer Thermaplugg"
+    ],
+    "loot": [
+      "Manual Crowd Pummeler",
+      "Toxic Revenger",
+      "Electrocutioner Leg",
+      "Grubbis Paws",
+      "Engineering schematics"
+    ],
+    "partial": true
+  },
+  {
+    "name": "Razorfen Kraul",
+    "min": 29,
+    "max": 38,
+    "level": 33,
+    "zone": "Southern Barrens",
+    "fresh": 0,
+    "slug": "razorfen-kraul",
+    "a": [
+      [
+        "The Crone of the Kraul",
+        "Falfindel Waywarder, Feralas",
+        "Kill Charlga"
+      ],
+      [
+        "Blueleaf Tubers",
+        "Mebok Mizzyrix, Ratchet",
+        "Use quest tools"
+      ],
+      [
+        "Willix the Importer",
+        "Willix, inside",
+        "Escort"
+      ]
+    ],
+    "h": [
+      [
+        "A Vengeful Fate",
+        "Auld Stonespire, Thunder Bluff",
+        "Kill Charlga"
+      ],
+      [
+        "Going, Going, Guano!",
+        "Master Apothecary Faranell, Undercity",
+        "Collect guano"
+      ],
+      [
+        "An Unholy Alliance",
+        "Boss scroll",
+        "Follow chain"
+      ]
+    ],
+    "prep": [
+      "Collect Blueleaf tools in Ratchet",
+      "Visit Feralas",
+      "Finish Willix escort"
+    ],
+    "boss": [
+      "Roogug",
+      "Aggem Thorncurse",
+      "Death Speaker Jargba",
+      "Overlord Ramtusk",
+      "Agathelos the Raging",
+      "Charlga Razorflank"
+    ],
+    "loot": [
+      "Corpsemaker",
+      "Tusken Helm",
+      "Swinetusk Shank",
+      "Berylline Pads",
+      "Quilboar Blaster",
+      "Marbled Buckler"
+    ],
+    "partial": false
+  },
+  {
+    "name": "SM: Graveyard",
+    "min": 30,
+    "max": 38,
+    "level": 33,
+    "zone": "Tirisfal Glades",
+    "fresh": 0,
+    "slug": "scarlet-monastery-graveyard",
+    "a": [],
+    "h": [
+      [
+        "Vorrel's Revenge",
+        "Vorrel Sengutz, inside",
+        "Retrieve ring from Nancy Vishas"
+      ]
+    ],
+    "prep": [
+      "No general Alliance quest",
+      "Rogues: check The Eye of Bhossca"
+    ],
+    "boss": [
+      "Interrogator Vishas",
+      "Bloodmage Thalnos",
+      "Ironspine (rare)",
+      "Fallen Champion (rare)",
+      "Azshir the Sleepless (rare)"
+    ],
+    "loot": [
+      "Bloodmage Mantle",
+      "Orb of the Forgotten Seer",
+      "Ironspine's Ribcage",
+      "Morbid Dawn",
+      "Necrotic Wand"
+    ],
+    "partial": false
+  },
+  {
+    "name": "SM: Library",
+    "min": 33,
+    "max": 41,
+    "level": 35,
+    "zone": "Tirisfal Glades",
+    "fresh": 0,
+    "slug": "scarlet-monastery-library",
+    "a": [
+      [
+        "Mythology of the Titans",
+        "Librarian Mae Paledust, Ironforge 74.6,12.6",
+        "Collect book"
+      ],
+      [
+        "Past Due",
+        "Magus Olvek, Dalaran approx. 9.5,62.3",
+        "Book in Doan room"
+      ],
+      [
+        "In the Name of the Light: Loksey",
+        "Raleigh the Devout, Southshore 51.4,58.6",
+        "Kill Loksey"
+      ],
+      [
+        "Scarlet Key",
+        "Doan's Strongbox",
+        "Loot key"
+      ]
+    ],
+    "h": [
+      [
+        "Test of Lore",
+        "Parqual Fintallas, Undercity",
+        "Collect book"
+      ],
+      [
+        "Compendium of the Fallen",
+        "Sage Truthseeker, Thunder Bluff",
+        "Collect book, check race"
+      ],
+      [
+        "Into the Scarlet Monastery: Loksey",
+        "Varimathras, Undercity",
+        "Kill Loksey"
+      ],
+      [
+        "Hearts of Zeal",
+        "Faranell, Undercity",
+        "Collect hearts"
+      ]
+    ],
+    "prep": [
+      "Brother Anton, Nijel's Point 66.4,7.8: Down the Scarlet Path",
+      "Kill 30 Undead Ravagers",
+      "Follow up with Raleigh in Southshore",
+      "Mages: Rituals of Power",
+      "Rogues: Eye of Bhossca"
+    ],
+    "boss": [
+      "Houndmaster Loksey",
+      "Arcanist Doan"
+    ],
+    "loot": [
+      "Illusionary Rod",
+      "Hypnotic Blade",
+      "Robe of Doan",
+      "Mantle of Doan",
+      "Dog Training Gloves"
+    ],
+    "partial": false
+  },
+  {
+    "name": "SM: Armory",
+    "min": 36,
+    "max": 44,
+    "level": 37,
+    "zone": "Tirisfal Glades",
+    "fresh": 0,
+    "slug": "scarlet-monastery-armory",
+    "a": [
+      [
+        "In the Name of the Light: Herod",
+        "Raleigh, Southshore",
+        "Kill Herod"
+      ]
+    ],
+    "h": [
+      [
+        "Into the Scarlet Monastery: Herod",
+        "Varimathras, Undercity",
+        "Kill Herod"
+      ]
+    ],
+    "prep": [
+      "Obtain Scarlet Key",
+      "Complete Desolace prerequisite",
+      "Avoid Whirlwind and stay for trainees"
+    ],
+    "boss": [
+      "Herod"
+    ],
+    "loot": [
+      "Ravager",
+      "Raging Berserker's Helm",
+      "Herod's Shoulder",
+      "Scarlet Leggings"
+    ],
+    "partial": false
+  },
+  {
+    "name": "The Drowned City",
+    "min": 35,
+    "max": 40,
+    "level": 37,
+    "zone": "Stranglethorn Vale",
+    "fresh": 1,
+    "slug": "drowned-city",
+    "a": [
+      [
+        "Drowned City prerequisite chain",
+        "Sergeant Yohwa, Rebel Camp",
+        "Second Rebellion through An Acquaintance"
+      ],
+      [
+        "Tablets of I'lalai",
+        "Inside dungeon",
+        "Four tablets"
+      ],
+      [
+        "Ancient Gurubashi Idol objective",
+        "Deathless Marrow",
+        "Collect if required"
+      ]
+    ],
+    "h": [
+      [
+        "Locating the Lost City",
+        "Kin'weelay, STV 32.2,27.8",
+        "Complete Vile Reef chain"
+      ]
+    ],
+    "prep": [
+      "Start Second Rebellion",
+      "Complete investigation",
+      "Visit Southshore for An Acquaintance",
+      "Check tablets after Zul'Alai, pirate skull, Var'Taka and Min'loth"
+    ],
+    "boss": [
+      "Zul'Alai",
+      "Deathless Marrow",
+      "Var'Taka",
+      "Min'loth the Serpent"
+    ],
+    "loot": [
+      "Ancient Voodoo Pouch",
+      "Intrepid Explorer's Chainmail"
+    ],
+    "partial": true
+  },
+  {
+    "name": "SM: Cathedral",
+    "min": 38,
+    "max": 46,
+    "level": 39,
+    "zone": "Tirisfal Glades",
+    "fresh": 0,
+    "slug": "scarlet-monastery-cathedral",
+    "a": [
+      [
+        "In the Name of the Light: Mograine",
+        "Raleigh, Southshore",
+        "Kill Mograine"
+      ],
+      [
+        "In the Name of the Light: Whitemane",
+        "Raleigh, Southshore",
+        "Kill Whitemane"
+      ],
+      [
+        "Turn in In the Name of the Light",
+        "Raleigh, Southshore Inn",
+        "Choose reward"
+      ]
+    ],
+    "h": [
+      [
+        "Into the Scarlet Monastery: Mograine",
+        "Varimathras, Undercity",
+        "Kill Mograine"
+      ],
+      [
+        "Into the Scarlet Monastery: Whitemane",
+        "Varimathras, Undercity",
+        "Kill Whitemane"
+      ]
+    ],
+    "prep": [
+      "Obtain Scarlet Key",
+      "Confirm Loksey and Herod credit",
+      "Paladins: A Brother In Need chain",
+      "Use secret torch to find Fairbanks",
+      "Clear cathedral trash before Mograine"
+    ],
+    "boss": [
+      "High Inquisitor Fairbanks",
+      "Scarlet Commander Mograine",
+      "High Inquisitor Whitemane"
+    ],
+    "loot": [
+      "Aegis of the Scarlet Commander",
+      "Whitemane's Chapeau",
+      "Triune Amulet",
+      "Hand of Righteousness",
+      "Branded Leather Bracers",
+      "Sword of Serenity",
+      "Bonebiter",
+      "Black Menace",
+      "Orb of Lorica"
+    ],
+    "partial": false
+  },
+  {
+    "name": "Razorfen Downs",
+    "min": 37,
+    "max": 46,
+    "level": 39,
+    "zone": "Southern Barrens",
+    "fresh": 0,
+    "slug": "razorfen-downs",
+    "a": [
+      [
+        "Bring the Light",
+        "Archbishop Benedictus, Stormwind",
+        "Kill Amnennar"
+      ],
+      [
+        "Scourge of the Downs",
+        "Belnistrasz, inside",
+        "Finish event"
+      ]
+    ],
+    "h": [
+      [
+        "Bring the End",
+        "Andrew Brownell, Undercity",
+        "Kill Amnennar"
+      ],
+      [
+        "An Unholy Alliance follow-up",
+        "RFK chain",
+        "Complete objectives"
+      ]
+    ],
+    "prep": [
+      "Collect Stormwind quest",
+      "Check RFK scroll-chain eligibility",
+      "Check orb near Amnennar"
+    ],
+    "boss": [
+      "Tuten'kash",
+      "Mordresh Fire Eye",
+      "Glutton",
+      "Ragglesnout (rare)",
+      "Amnennar the Coldbringer"
+    ],
+    "loot": [
+      "Vanquisher's Sword",
+      "Amberglow Talisman",
+      "Coldrage Dagger",
+      "Icemetal Barbute",
+      "Robes of the Lich",
+      "Deathmage Sash"
+    ],
+    "partial": true
+  },
+  {
+    "name": "Krol'dok Stronghold",
+    "min": 40,
+    "max": 45,
+    "level": 42,
+    "zone": "Riverglades",
+    "fresh": 1,
+    "slug": "krol-dok-stronghold",
+    "a": [
+      [
+        "Eye of Mugg objective",
+        "Overlord Mugg",
+        "Loot eye"
+      ],
+      [
+        "Tome of Twilight objective",
+        "Nar'gurk",
+        "Loot tome"
+      ]
+    ],
+    "h": [
+      [
+        "Show Them How It's Done",
+        "Riverglades chain",
+        "Follow through It Is Time, Brother..."
+      ]
+    ],
+    "prep": [
+      "Complete regional Riverglades quests",
+      "Verify faction requirements"
+    ],
+    "boss": [
+      "Overlord Mugg",
+      "Nar'gurk"
+    ],
+    "loot": [
+      "Rock on Stick",
+      "Bigger Rock on Bigger Stick",
+      "Stick No Rock",
+      "Indoctrinated Choker",
+      "Convert's Bindings"
+    ],
+    "partial": true
+  }
+];
