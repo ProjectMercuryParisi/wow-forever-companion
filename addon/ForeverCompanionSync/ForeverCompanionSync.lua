@@ -26,12 +26,38 @@ local function identity()
   if not name or not realm then return end
   return realm .. ":" .. name, name, realm
 end
+local itemCache={}
+local function metadata(id,link)
+  local key=link or id
+  if itemCache[key] then return itemCache[key] end
+  local out={}
+  local ok,name,_,quality,ilevel,minlevel,itype,subtype,_,equipLoc,_,sellPrice,classID,subclassID,bindType=pcall(function()
+    if C_Item and C_Item.GetItemInfo then return C_Item.GetItemInfo(link or id) end
+    if GetItemInfo then return GetItemInfo(link or id) end
+  end)
+  if ok and name then
+    out.name=name;out.quality=quality;out.itemLevel=ilevel;out.requiredLevel=minlevel
+    out.itemType=itype;out.subtype=subtype;out.equipLoc=equipLoc
+    out.sellPrice=sellPrice;out.classID=classID;out.subclassID=subclassID;out.bindType=bindType
+    if equipLoc and equipLoc~="" then
+      local s,stats=pcall(function()
+        if C_Item and C_Item.GetItemStats then return C_Item.GetItemStats(link or id) end
+        if GetItemStats then return GetItemStats(link or id) end
+      end)
+      if s and type(stats)=="table" then out.stats=stats end
+    end
+    itemCache[key]=out
+  end
+  return out
+end
 local function item(link, id, count)
   if not id and link then id = tonumber(link:match("item:(%d+)")) end
   if not id then return end
   local name = link and link:match("%[(.-)%]")
   if not name and GetItemInfo then name = GetItemInfo(id) end
-  return {id=id, name=name or ("Item "..id), count=count or 1, link=link}
+  local entry={id=id, name=name or ("Item "..id), count=count or 1, link=link}
+  for k,v in pairs(metadata(id,link)) do entry[k]=v end
+  return entry
 end
 local function bagSnapshot(ids)
   local result = {}
@@ -134,7 +160,7 @@ local function recipes(c)
               local alternatives={}
               for j,reagent in ipairs(slot.reagents or {}) do
                 if reagent.itemID then
-                  local itemName=GetItemInfo and GetItemInfo(reagent.itemID)
+                  local itemName=metadata(reagent.itemID).name
                   alternatives[tostring(j)]={id=reagent.itemID,name=itemName or ("Item "..reagent.itemID)}
                 end
               end
@@ -256,9 +282,10 @@ frame:SetScript("OnEvent",function(self,event,arg)
   elseif event=="BANKFRAME_OPENED" then bankOpen=true; safeScan()
   elseif event=="BANKFRAME_CLOSED" then bankOpen=false; schedule()
   elseif event=="PLAYER_LOGOUT" then safeScan()
+  elseif event=="GET_ITEM_INFO_RECEIVED" then if arg then schedule() end
   else schedule() end
 end)
-for _,event in ipairs({"ADDON_LOADED","PLAYER_ENTERING_WORLD","PLAYER_LOGOUT","BAG_UPDATE","BAG_UPDATE_DELAYED","BANKFRAME_OPENED","BANKFRAME_CLOSED","PLAYERBANKSLOTS_CHANGED","PLAYERBANKBAGSLOTS_CHANGED","PLAYER_EQUIPMENT_CHANGED","PLAYER_MONEY","PLAYER_LEVEL_UP","SKILL_LINES_CHANGED","CHAT_MSG_SKILL","QUEST_LOG_UPDATE","QUEST_TURNED_IN","PLAYER_XP_UPDATE","UPDATE_EXHAUSTION","PLAYER_TALENT_UPDATE","CHARACTER_POINTS_CHANGED","TRADE_SKILL_SHOW","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_DATA_SOURCE_CHANGED","TRADE_SKILL_UPDATE","TRADE_SKILL_CLOSE"}) do pcall(frame.RegisterEvent,frame,event) end
+for _,event in ipairs({"ADDON_LOADED","PLAYER_ENTERING_WORLD","PLAYER_LOGOUT","BAG_UPDATE","BAG_UPDATE_DELAYED","BANKFRAME_OPENED","BANKFRAME_CLOSED","PLAYERBANKSLOTS_CHANGED","PLAYERBANKBAGSLOTS_CHANGED","PLAYER_EQUIPMENT_CHANGED","PLAYER_MONEY","PLAYER_LEVEL_UP","SKILL_LINES_CHANGED","CHAT_MSG_SKILL","QUEST_LOG_UPDATE","QUEST_TURNED_IN","PLAYER_XP_UPDATE","UPDATE_EXHAUSTION","PLAYER_TALENT_UPDATE","CHARACTER_POINTS_CHANGED","TRADE_SKILL_SHOW","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_DATA_SOURCE_CHANGED","TRADE_SKILL_UPDATE","TRADE_SKILL_CLOSE","GET_ITEM_INFO_RECEIVED"}) do pcall(frame.RegisterEvent,frame,event) end
 SLASH_FOREVERCOMPANIONSYNC1="/fcs"
 SlashCmdList["FOREVERCOMPANIONSYNC"]=function()
   safeScan()
