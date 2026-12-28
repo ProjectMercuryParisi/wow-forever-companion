@@ -1720,3 +1720,34 @@ window.DUNGEONS.push(...[
     "source": "https://wow-intel.com/wow-forever/dungeons.html"
   }
 ]);
+
+/* Researched Forever guide additions, 2026-12-28. Preserve existing checklist titles. */
+{
+ const hall=window.DUNGEONS.find(d=>d.slug==="hall-of-thanes");
+ hall.prepLevel=9;
+ hall.boss=["Faldrim Anvilmar","Magmatus","Plunder","Durgen Dirgehammer"];
+ hall.source="https://www.warcrafttavern.com/forever/guides/hall-of-thanes-quests/";
+ hall.guideSources=["https://www.method.gg/wow-forever/dungeons/hall-of-thanes","https://www.wowhead.com/forever-ptr/guide/hall-of-thanes-dungeon-overview-location-rewards"];
+ hall.dontMiss=[
+ ["Dark Iron Map","Quest prerequisite","Dark Iron Spy, Dun Morogh; start looking at level 9. Return to Earthseer Farsen (64.8,58.4)."],
+ ["The Treaty of Understanding","Hidden quest","Inspect the vault in the final chamber before leaving."],
+ ["Durgen's Crescent Axe","Equipment","Durgen Dirgehammer; one-handed strength axe, useful warrior candidate."],
+ ["Direhammer Leggings","Equipment","Durgen Dirgehammer; leather legs."],
+ ["Flamefist Grips","Equipment","Magmatus; leather gloves."]
+ ];
+ hall.lootByBoss={"Faldrim Anvilmar":["Aetherwisp Bracers","Spiritwraith Drape","Ephemeral Choker"],"Magmatus":["Kindlegem Girdle","Flamefist Grips","Fang of Magmatus"],"Plunder":["Golemheart Stave","Golemguard Chest","Treads of the Protector Golem"],"Durgen Dirgehammer":["Durgen's Crescent Axe","Direhammer Leggings","Robes of the Disgraced Thane"]};
+ hall.questLevels={"Important Heirlooms":10,"The Restless Dead":10,"Old Ironforge Incursion":9,"An Ancient Grudge":10,"The Treaty of Understanding":9};
+ hall.factionNote="Published guides disagree on Horde quest access; verify in game. Alliance has five documented quests.";
+ const r=window.DUNGEONS.find(d=>d.slug==="ruins-of-lordaeron");
+ r.prepLevel=13;
+ r.source="https://www.wowhead.com/news/new-prerequisites-required-for-ruins-of-lordaeron-dungeon-quests-in-wow-forever-383769";
+ r.guideSources=["https://outof.games/realms/forever/dungeon/ruins-of-lordaeron/","https://wowforeverinfo.com/guides/ruins-of-lordaeron/"];
+ r.a=[["Abominable Creatures","Captain Truman, entrance","Complete kill objectives"],["Bloodied Insignia","Undead trash drop","Inspect quest-starting item"],["Remember That I Love You","Interactable near Rath'mael","Collect and follow quest instructions"],["Crest of Lordaeron","Interactable, multiple possible locations","Search for the hidden crest"]];
+ r.h=[["A Frightened Request","Tabitha Heartweaver, Sepulcher 44.6,42.8","Locate missing husband"],["Crest of Lordaeron","Interactable, multiple possible locations","Search for the hidden crest"],["The Wrath of Rath'mael","Deathguard Kristof, Tirisfal 65.2,60.2","Kill Rath'mael"],["Light's Justice","Morbin Lightbane, Undercity 57.8,89.8","Follow quest objectives"],["The New Plague","Theodore Griffs, Undercity 46.6,71.8","Loot Highly Toxic Strain from Witherfang"],["Unending Torment","Abominable Head from The Baron","Return to Master Apothecary Faranell"]];
+ r.questLevels={"Abominable Creatures":16,"Bloodied Insignia":16,"Remember That I Love You":15,"Crest of Lordaeron":14,"A Frightened Request":15,"The Wrath of Rath'mael":15,"Light's Justice":15,"The New Plague":15};
+ r.chains={"The Wrath of Rath'mael":["At level 13 visit Deathguard Linnea, Tirisfal 65.4,60.2.","Complete Rear Guard Patrol: undead kills.","Complete follow-up: defeat Riptear.","At level 15 accept dungeon quest from Kristof."],"The New Plague":["Start A Recipe for Death with Apothecary Renferrel in Sepulcher 42.8,40.8.","Collect bear and spider reagents; deliver in Undercity.","Retrieve the book in southern Silverpine.","Complete final creature-material collection near the lake.","At level 15 visit Theodore Griffs."]};
+ r.boss=["Witherfang","The Baron","Viktor the Vile","The Abandoned","Bjork","Rath'mael","Lordaeron Captain (rare)"];
+ r.dontMiss=[["Blueprint: Fermenter","Alchemy · skill 140","Rath'mael. Unlocks a campsite fermenter; check whether your alchemist already knows it."],["Blueprint: Arcane Salvager","Enchanting","Rath'mael; campsite recipe. Confirm skill and binding in game."],["Lordaeron Captain","Rare encounter","Look for this optional spawn; Phantom Armor and Haunting Blade are reported drops."],["Corpse Chopper","Unusual equipment","Bjork; activated corpse-based resource restoration."],["Remember That I Love You","Hidden quest","Check the area near Rath'mael before exiting."],["Crest of Lordaeron","Hidden quest","Search interactable objects throughout the instance."],["Rotmender's Raiment","Set collection","Healing-oriented cloth pieces from bosses and trash; inspect set bonuses."]];
+ r.lootByBoss={"Witherfang":["Witherbite Bracers","Atrophic Girdle","Segmented Spider Leg"],"The Baron":["Leftover Abomination Skin","Abomination Bones","Meathook Slicer"],"Viktor the Vile":["Bloodied Chestwraps","Vilewalkers","Vileblood Scimitar"],"The Abandoned":["Rotmender's Leggings","Grip of Fear","Scepter of the Abandoned"],"Bjork":["Tuskwrap Belt","Bonerust Leggings","Corpse Chopper"],"Rath'mael":["Rotmender's Treads","Mirror of Rath'mael","Coldspire Staff","Blueprint: Fermenter","Blueprint: Arcane Salvager"],"Lordaeron Captain":["Phantom Armor","Haunting Blade"]};
+ for(const d of [hall,r])d.loot=[...new Set([...d.loot,...Object.values(d.lootByBoss).flat()])];
+}
