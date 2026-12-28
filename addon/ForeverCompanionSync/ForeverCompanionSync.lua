@@ -156,6 +156,7 @@ local function recipes(c)
           local s=api.GetRecipeSchematic(id,false)
           if s then
             row.outputItemID=s.outputItemID; row.quantityMin=s.quantityMin; row.quantityMax=s.quantityMax
+            if api.GetRecipeItemLink then row.outputLink=api.GetRecipeItemLink(id) end
             for i,slot in ipairs(s.reagentSlotSchematics or {}) do
               local alternatives={}
               for j,reagent in ipairs(slot.reagents or {}) do
@@ -190,7 +191,7 @@ local function recipes(c)
       if name and kind~="header" and kind~="subheader" then
         local row={name=name,difficulty=kind,learned=true,reagents={}}
         local link=GetTradeSkillItemLink and GetTradeSkillItemLink(i)
-        row.outputItemID=link and tonumber(link:match("item:(%d+)"))
+        row.outputLink=link; row.outputItemID=link and tonumber(link:match("item:(%d+)"))
         if GetTradeSkillNumReagents and GetTradeSkillReagentInfo then
           for j=1,GetTradeSkillNumReagents(i) do
             local reagent,_,qty=GetTradeSkillReagentInfo(i,j)
@@ -205,6 +206,30 @@ local function recipes(c)
   end
 end
 
+-- Enrich saved snapshots even after closing the bank or profession window.
+-- This does not change quantities, locations, or bank scan timestamps.
+local function enrich(c)
+  for _,kind in ipairs({"bags","bank","gear"}) do
+    for _,entry in pairs(c[kind] or {}) do
+      if entry.id then
+        for k,v in pairs(metadata(entry.id,entry.link)) do entry[k]=v end
+      end
+    end
+  end
+  for _,p in pairs(c.recipes or {}) do
+    for _,r in pairs(p.items or {}) do
+      if r.outputItemID then
+        local m=metadata(r.outputItemID,r.outputLink)
+        if m.name then r.output={id=r.outputItemID}; for k,v in pairs(m) do r.output[k]=v end end
+      end
+      for _,slot in pairs(r.reagents or {}) do
+        for _,a in pairs(slot.alternatives or {}) do
+          if a.id then local m=metadata(a.id); if m.name then a.name=m.name end end
+        end
+      end
+    end
+  end
+end
 local function scan()
   if not ready then return end
   local key,name,realm=identity()
@@ -260,6 +285,7 @@ local function scan()
     end
   end
   if next(professions) then c.professions=professions end
+  for _,saved in pairs(db.characters) do pcall(enrich,saved) end
   db.exportJSON=json({schema=1,characters=db.characters})
 end
 local function safeScan()
