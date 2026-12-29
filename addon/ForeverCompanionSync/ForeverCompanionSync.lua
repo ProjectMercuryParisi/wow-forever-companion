@@ -2,6 +2,8 @@ local frame = CreateFrame("Frame")
 local bankOpen = false
 local ready = false
 local pending = false
+local inWorld = false
+local closing = false
 local function quote(s)
   return '"' .. tostring(s or ""):gsub('[%z\1-\31\\"]', function(c)
     if c == '"' then return '\\"' end
@@ -255,29 +257,47 @@ local function enrich(c)
   end
 end
 local function scan()
-  if not ready then return end
+  if not ready or not inWorld or closing then return false end
   local key,name,realm=identity()
   if not key then return end
   local db=ForeverCompanionSyncDB
-  local c=db.characters[key] or {}
-  db.characters[key]=c
-  c.name=name; c.realm=realm; c.level=UnitLevel("player")
+  local old=db.characters[key] or {}
+  local level=UnitLevel("player")
+  local xpMax=UnitXPMax and UnitXPMax("player")
+  local money=GetMoney()
+  if type(level)~="number" or level<1 or type(money)~="number" then return false end
+  if level<60 and type(xpMax)=="number" and xpMax<=0 then return false end
+  if old.level and level<old.level then return false end
+  local c={}
+  for k,v in pairs(old) do c[k]=v end
+  c.capabilities={}
+  for k,v in pairs(old.capabilities or {}) do c.capabilities[k]=v end
+  c.recipes={}
+  for k,v in pairs(old.recipes or {}) do c.recipes[k]=v end
+  c.name=name; c.realm=realm; c.level=level
   c.race=UnitRace("player"); c.class=UnitClass("player"); c.faction=UnitFactionGroup("player")
-  c.goldCopper=GetMoney(); c.updatedAt=time()
+  c.goldCopper=money; c.updatedAt=time()
   local ids={}
   for i=0,(NUM_BAG_SLOTS or 4) do ids[#ids+1]=i end
   local bags=bagSnapshot(ids)
-  if bags then c.bags=bags; c.bagsAt=time() end
+  if not bags then return false end
+  if old.bags and next(old.bags) and not next(bags) and money==0 then return false end
+  c.bags=bags; c.bagsAt=time()
   local gear={}
   for slot=1,19 do
     local link=GetInventoryItemLink("player",slot)
     local entry=item(link,nil,1)
     if entry then entry.slot=slot; gear[tostring(slot)]=entry end
   end
+  if old.gear and next(old.gear) and not next(gear) and money==0 then return false end
+  if not next(gear) and not next(bags) and money==0 then return false end
   c.gear=gear
   optional(c,"experience",experience)
   optional(c,"quests",questLog)
   optional(c,"completedQuests",completedQuests)
+  if old.completedQuests and next(old.completedQuests) and (not c.completedQuests or not next(c.completedQuests)) then
+    c.completedQuests=old.completedQuests; c.completedQuestsAt=old.completedQuestsAt; c.capabilities.completedQuests="retained"
+  end
   optional(c,"talents",talents)
   optional(c,"recipeScan",function() return recipes(c) end)
   for _,entry in pairs(gear) do
@@ -309,16 +329,22 @@ local function scan()
     end
   end
   if next(professions) then c.professions=professions end
-  for _,saved in pairs(db.characters) do pcall(enrich,saved) end
+  pcall(enrich,c)
   optional(c,"marketPrices",function() return marketSnapshot(c) end)
-  db.exportJSON=json({schema=1,characters=db.characters})
+  local staged={}
+  for k,v in pairs(db.characters) do staged[k]=v end
+  staged[key]=c
+  local export=json({schema=1,characters=staged})
+  db.characters=staged; db.exportJSON=export
+  return true
 end
 local function safeScan()
-  local ok,err=pcall(scan)
-  if not ok then print("FCS scan error: "..tostring(err)) end
+  local ok,result=pcall(scan)
+  if not ok then print("FCS scan error: "..tostring(result)) end
+  return ok and result==true
 end
 local function schedule()
-  if pending then return end
+  if pending or closing or not inWorld then return end
   if C_Timer and C_Timer.After then
     pending=true
     C_Timer.After(0.5,function() pending=false; safeScan() end)
@@ -332,13 +358,16 @@ frame:SetScript("OnEvent",function(self,event,arg)
     ready=true
   elseif event=="BANKFRAME_OPENED" then bankOpen=true; safeScan()
   elseif event=="BANKFRAME_CLOSED" then bankOpen=false; schedule()
-  elseif event=="PLAYER_LOGOUT" then safeScan()
+  elseif event=="PLAYER_ENTERING_WORLD" then inWorld=true; closing=false; schedule()
+  elseif event=="PLAYER_LEAVING_WORLD" then inWorld=false; bankOpen=false
+  elseif event=="PLAYER_LOGOUT" then closing=true; inWorld=false; bankOpen=false
   elseif event=="GET_ITEM_INFO_RECEIVED" then if arg then schedule() end
   else schedule() end
 end)
-for _,event in ipairs({"ADDON_LOADED","PLAYER_ENTERING_WORLD","PLAYER_LOGOUT","BAG_UPDATE","BAG_UPDATE_DELAYED","BANKFRAME_OPENED","BANKFRAME_CLOSED","PLAYERBANKSLOTS_CHANGED","PLAYERBANKBAGSLOTS_CHANGED","PLAYER_EQUIPMENT_CHANGED","PLAYER_MONEY","PLAYER_LEVEL_UP","SKILL_LINES_CHANGED","CHAT_MSG_SKILL","QUEST_LOG_UPDATE","QUEST_TURNED_IN","PLAYER_XP_UPDATE","UPDATE_EXHAUSTION","PLAYER_TALENT_UPDATE","CHARACTER_POINTS_CHANGED","TRADE_SKILL_SHOW","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_DATA_SOURCE_CHANGED","TRADE_SKILL_UPDATE","TRADE_SKILL_CLOSE","GET_ITEM_INFO_RECEIVED"}) do pcall(frame.RegisterEvent,frame,event) end
+for _,event in ipairs({"ADDON_LOADED","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT","BAG_UPDATE","BAG_UPDATE_DELAYED","BANKFRAME_OPENED","BANKFRAME_CLOSED","PLAYERBANKSLOTS_CHANGED","PLAYERBANKBAGSLOTS_CHANGED","PLAYER_EQUIPMENT_CHANGED","PLAYER_MONEY","PLAYER_LEVEL_UP","SKILL_LINES_CHANGED","CHAT_MSG_SKILL","QUEST_LOG_UPDATE","QUEST_TURNED_IN","PLAYER_XP_UPDATE","UPDATE_EXHAUSTION","PLAYER_TALENT_UPDATE","CHARACTER_POINTS_CHANGED","TRADE_SKILL_SHOW","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_DATA_SOURCE_CHANGED","TRADE_SKILL_UPDATE","TRADE_SKILL_CLOSE","GET_ITEM_INFO_RECEIVED"}) do pcall(frame.RegisterEvent,frame,event) end
 SLASH_FOREVERCOMPANIONSYNC1="/fcs"
 SlashCmdList["FOREVERCOMPANIONSYNC"]=function()
-  safeScan()
-  print("FCS: snapshot captured. Open your bank to include bank items, then /reload or log out to save.")
+  if safeScan() then
+    print("FCS: snapshot captured. Open your bank to include bank items, then /reload or log out to save.")
+  else print("FCS: scan not ready; last valid snapshot retained. Try again while fully in the world.") end
 end
