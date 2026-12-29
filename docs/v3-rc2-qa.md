@@ -58,3 +58,25 @@ Code: [3e8da7f](https://github.com/ProjectMercuryParisi/wow-forever-companion/co
 Forever is realmless within each regional ruleset; see [Blizzard's ruleset announcement](https://worldofwarcraft.blizzard.com/en-us/news/24302070) and [ruleset/economy reference](https://www.icy-veins.com/wow-forever/realms). A blank traditional realm field is not by itself an addon defect, and is not proof of Normal/PvE membership. Code [3d404d1](https://github.com/ProjectMercuryParisi/wow-forever-companion/commit/3d404d15b637fe583f7171e0154596e064f86724) replaces the realm confirmation UI with region and ruleset selection, including a one-time bulk confirmation for unassigned profiles. Existing aliases, local progress and confirmed scopes are retained. Cross-profile recommendations require matching confirmed scope and faction, with existing binding and duplicate-name checks. Legacy explicitly named realms retain their compatibility guard. Unknown scope is not a wildcard. Automatic ruleset/region capture remains unverified.
 
 Nine synthetic assertions passed (unknown scope, shared Normal scope, distinct region, distinct ruleset, faction, known binding, duplicate names, blank export retaining confirmed scope, backup preservation); 478 simulated renders passed. Retest the real browser's bulk confirmation, blank-realm reimport, populated backup and transfer lifecycle. No private roster was published. Retain RC2 pending live acceptance.
+
+
+## Browser acceptance follow-up
+
+Continued from the ruleset correction on GitHub Pages. Browser changes used only disposable profiles and synthetic inventory. Actual snapshots were read locally for aggregate recipe checks.
+
+| Gate | Evidence | Result |
+| --- | --- | --- |
+| Deployed ruleset controls | Confirmed a fixture profile on Europe/PvP, then bulk-confirmed the unassigned profiles on Americas/Normal. The existing Europe/PvP confirmation remained intact. | Pass |
+| Blank legacy realm and duplicates | Imported and reimported blank-realm snapshots through the file chooser. Confirmed scopes survived. With two same-name profiles, the importer skipped the ambiguous record and merged the other two. A conflicting scope merge was blocked, and explicit recovery merged the compatible duplicate into one profile. | Pass for tested cases |
+| Scope and reservation | A compatible five-unit stack supplied four units to a two-craft order. A larger conflicting-scope stack contributed nothing. A cross-scope order attempt produced no order. Clearing the supplier's scope removed the allocation. | Pass |
+| Populated browser backup | Downloaded a backup with synced inventory, scope confirmations and the pending order. Cleared the supplier scope, imported the downloaded backup, reloaded, and observed the original four-unit reservation restored. | Pass for tested fields |
+| Crafting and delivery | Queued an ingredient-backed order, marked it crafted, imported a newer bags snapshot containing two finished items, and observed two items in the delivery and mailing list. Confirmed delivery and the mail line disappeared immediately. | Pass via manual snapshot imports |
+| Automatic synchronization | The native Connect local file picker did not expose a usable chooser through browser automation. Attempting to inspect the desktop Edge window timed out awaiting Computer Use approval. Manual file selection and fresh-snapshot processing passed. | Open for native connection, polling and permission recovery |
+| Trainer and talent diagnostics | Browser displayed synthetic attempt status and timestamps. Three real exported records had zero trainer/talent entries, no trainer-attempt timestamp and talent capability marked unavailable. Installed addon has a trainer-window capture path and a conditional legacy talent API path. | Display passed. Real trainer event and client API capture remain open. |
+| Profession recommendations | Ran current ingredient and transfer capacity functions against the locally read snapshot with an assumed common confirmed Normal scope. Checked own and shared stock separately. Browser fixture exercised an actual ingredient-backed order. | Capacity check passed. Live trainer fees, unlocks and game outcomes remain open. |
+
+### QA-08 — delivered stock could re-enter the planning pool
+
+High priority. The browser reproduced a completed order disappearing from the mailing list while a new material request could immediately reserve the same stale bag units. Commit [d4c0430](https://github.com/ProjectMercuryParisi/wow-forever-companion/commit/d4c0430e08e1d67ff7c37fb9ec578f617b64d4a1) removes delivered quantities from the old bags snapshot before allocating new requirements, including when the recipient's scope has changed. It caps the hold at the quantity shown in bags so it cannot consume bank-only stock. Local regression tests reproduced the original failure and passed the delivered-stock, changed-scope, fresh-scan and bank-preservation cases. The trainer timestamp label now identifies the last attempt.
+
+**Release status:** retain RC2 pending native polling and permission recovery, in-client trainer/talent capture, and the remaining acceptance cases above.
