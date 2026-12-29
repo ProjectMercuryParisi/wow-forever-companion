@@ -224,10 +224,9 @@ local function trainerSnapshot(c)
     local name,_,status=GetTrainerServiceInfo(i)
     if name and (status=="available" or status=="unavailable" or status=="used") then
       local profession,skill=GetTrainerServiceSkillReq(i)
-      if type(profession)=="string" and type(skill)=="number" and skill>=0 then
-        local cost=GetTrainerServiceCost and GetTrainerServiceCost(i)
-        rows[profession..":"..name]={name=name,profession=profession,requiredSkill=skill,status=status,cost=type(cost)=="number" and cost or nil}
-      end
+      if type(profession)~="string" then profession="" end
+      local cost=GetTrainerServiceCost and GetTrainerServiceCost(i)
+      rows[profession..":"..name]={name=name,profession=profession,requiredSkill=type(skill)=="number" and skill>=0 and skill or nil,status=status,cost=type(cost)=="number" and cost or nil}
     end
   end
   if next(rows) then
