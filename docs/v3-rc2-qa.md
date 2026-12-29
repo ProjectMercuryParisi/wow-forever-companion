@@ -14,7 +14,7 @@ Audit date: 2026-12-29. Release decision: retain RC2 pending the acceptance gate
 | Economy | Browser showed unknown cash as zero before the fix and Not scanned after deployment. Synthetic 5% fee calculation passed. | Validate vendor/Auctionator matches, deposit treatment, timestamp handling, reserved disposition, farming and gold history with populated data. |
 | Gameplay features | Opened Campsite, Talents, Legacy, Class Guide, Leveling, Events and Raids. Events exposed reputation and collection panels. | Verify progression controls, persistence, game rules, calendar, collection completeness and raid milestones. |
 | Dashboard | Opened default dashboard, priority actions and shortcuts were visible. | Validate rankings across imported profiles, especially freshness, completed actions, profession costs and readiness. |
-| Backup | Activated live export control on the empty test profile. Isolated handler tests verified import, pre-import copy, undo and rejection of malformed JSON. | Capture a real downloaded backup, restore it into disposable browser storage, reload, and compare normalized state including orders, history and checklists. |
+| Backup | Observed a live JSON download and restored it through the file chooser into the isolated browser's default profile. Isolated handler tests verified pre-import copy, undo and malformed JSON rejection. | Round-trip a populated fixture and compare orders, history and checklists after reload. |
 
 ## Prioritized bug register
 
@@ -25,12 +25,12 @@ Audit date: 2026-12-29. Release decision: retain RC2 pending the acceptance gate
 | QA-03 | Medium | Refreshing without a file handle silently returned. | Fixed in 62477e6. Added a recovery instruction and reset the polling signature when selecting a new file. Mocked denial and recovery passed. |
 | QA-04 | Medium | Inventory displayed unscanned balance as zero and gave partial balances no qualification. | Fixed in 62477e6. Live Not scanned verified. Mocked partial and complete totals passed. |
 | QA-05 | Medium | A different active quest with the same title could override a known quest ID. | Fixed in b5aa01b. Tested completed ID, active ID with a changed title, and title fallback when no ID exists. |
-| QA-06 | Low | First sync fix exposed duplicate status text in the accessibility tree. | Fixed in b5aa01b with one status destination. |
+| QA-06 | Low | First sync fix exposed duplicate status text in the accessibility tree. | Fixed in b5aa01b. Live browser retest showed one recovery message and Not scanned gold. |
 | QA-07 | Medium | The roadmap shows app recommendation bands as generic Lv ranges. For example, the live Hall of Thanes and City of Dalaran ranges differ from Blizzard's published bands. | Open. Label recommendation and published ranges independently. See [Blizzard's Forever dungeon announcement](https://worldofwarcraft.blizzard.com/en-us/news/24301455). |
 
 ## Release gates and optimization
 
-1. Pass a real isolated browser connect, auto-update, permission recovery and backup export/import round trip with preserved progress.
+1. Pass a real isolated browser connect, auto-update, permission recovery and populated backup export/import round trip with preserved progress.
 2. Verify realm-safe identity, explicit duplicate merge, and restoration after merge across migrated and synthetic multi-realm states.
 3. Exercise order planning, reservation, crafting, fresh scans and delivery in a populated isolated browser profile. Cover overlapping orders, inputs consumed by crafting, stale output, recipient restrictions and resolution of binding.
 4. Add repeatable fixtures for material costs, skill limits and intermediate crafting. Label unverified unlocks and cash estimates at the point of decision.
