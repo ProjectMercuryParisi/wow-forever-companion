@@ -1777,3 +1777,57 @@ ca.dontMiss=[["High Inquisitor Fairbanks","Hidden encounter","Inspect the torch 
 gy.dontMiss=[["Ironspine","Rare encounter","Check the graveyard for optional rare spawns."],["Fallen Champion","Rare encounter","Optional rare spawn."],["Azshir the Sleepless","Rare encounter","Optional rare spawn."]];
 for(const d of [g,u,l,ar,ca,gy])d.researchNote="Classic-derived preparation leads; Forever-specific availability, requirements and drop tables still need verification.";
 }
+
+// Quest verification pass, 2026-12-29. Range index: https://www.icy-veins.com/wow-forever/dungeons-overview
+// Quest details are factual summaries; old progress keys remain in local storage.
+(function(){
+ const D=window.DUNGEONS,by=slug=>D.find(d=>d.slug===slug),base="https://www.icy-veins.com/wow-forever/";
+ const audited=["hall-of-thanes","ruins-of-lordaeron","deadmines","drowned-city","krol-dok-stronghold","uldaman"];
+ for(const d of D){d.rangeSource=base+"dungeons-overview";d.questIndexSource="https://www.wowhead.com/forever/guide/dungeons/every-dungeon-quest-location";d.questAudit=audited.includes(d.slug)?"Selected quest details checked against linked Forever guide on Dec 29, 2026. Not a complete reward/boss audit.":"Level range cross-checked; individual quest list still needs review.";}
+ for(const slug of audited){const d=by(slug);d.source=base+slug+"-quests";}
+ let d=by("hall-of-thanes");
+ d.h=d.a.filter(q=>["Important Heirlooms","An Ancient Grudge"].includes(q[0]));
+ d.a.find(q=>q[0]==="Old Ironforge Incursion")[2]="Retrieve Durgen Dirgehammer's head";
+ d.chains={...d.chains,"Old Ironforge Incursion":["Loot Dark Iron Map from Dark Iron Spies at Ironband's Compound.","Turn in Underground Map before accepting the incursion."]};
+ d.factionNote="The referenced guide lists Important Heirlooms and An Ancient Grudge as neutral; verify practical Horde access before traveling.";
+ d=by("ruins-of-lordaeron");
+ Object.assign(d.questLevels,{"Crest of Lordaeron":16,"The New Plague":16,"Unending Torment":16});
+ d.a.find(q=>q[0]==="Abominable Creatures")[2]="Get Head of the Baron from The Baron";
+ d.a.find(q=>q[0]==="Bloodied Insignia")[2]="Collect insignias from skeletons";
+ d.a.find(q=>q[0]==="Crest of Lordaeron")[2]="Find crest and return to Lady Dena Kennedy, Stormwind";
+ d.h.find(q=>q[0]==="Crest of Lordaeron")[2]="Find crest and return to Oran Snakewrithe, Undercity";
+ d.h.find(q=>q[0]==="A Frightened Request")[1]="Tabitha Heartweaver, Silverpine 44.5,43.0";
+ d.h.find(q=>q[0]==="The New Plague")[1]="Theodore Griffs, Undercity 46.6,72.0";
+ d.h.find(q=>q[0]==="Light's Justice")[2]="Collect Intact Limbs from skeletons and zombies";
+ d.chains["The New Plague"][d.chains["The New Plague"].length-1]="At level 16 visit Theodore Griffs.";
+ d=by("deadmines");
+ d.a.unshift(["Destruction in Deadmines","Alba Fairmoon, Westfall 52.4,53.0","Use detonator in Gilnid's room"]);
+ d.questLevels={...d.questLevels,"Destruction in Deadmines":9,"Red Silk Bandanas":14,"Collecting Memories":14,"Oh Brother...":15,"Underground Assault":15,"The Defias Brotherhood":14,"The Unsent Letter":16};
+ d.chains={...d.chains,"Destruction in Deadmines":["Start with Testing the Wells and complete the prerequisite chain."],"Red Silk Bandanas":["Progress Defias Brotherhood through the Defias Traitor escort."],"The Defias Brotherhood":["Complete the preceding Defias Brotherhood quests before entering."]};
+ d=by("drowned-city");
+ const common=[["Shady Saltseers","Krazek, STV 27.0,77.2","Collect Voodoo-Infused Artifacts from Saltseer pirates"],["The Saltseer Captain","Krazek, STV 27.0,77.2","Kill 3 Saltseer Coroners and Captain Dreadrise"]];
+ d.a=[...common,["Ancient Gurubashi Secrets","Archmage Timear, Alterac Mountains 15.4,74.0","Collect idol from Deathless Marrow"],["Magics of the Drowned City","Loremaster Dibbs, Hillsbrad 50.6,57.0","Gather I'lalai Fetishes from undead"],["Take Two With Water","Loremaster Dibbs, Hillsbrad 50.6,57.0","Find the four tablets"]];
+ d.h=[...common,["Ancient Gurubashi Idol","Mazu'kon, Mulgore 32.6,20.6","Collect idol from Deathless Marrow"],["The Drowned City","Kin'weelay, STV 32.2,27.8","Find four tablets"],["The Only Good Brinescale...","Commander Aggro'gosh, STV 32.2,28.8","Defeat Var'Taka"]];
+ d.prepLevel=30;d.questLevels={"Shady Saltseers":34,"The Saltseer Captain":34,"Ancient Gurubashi Secrets":34,"Magics of the Drowned City":30,"Take Two With Water":30,"Ancient Gurubashi Idol":30,"The Drowned City":30,"The Only Good Brinescale...":30};
+ const ac=["Start The Second Rebellion with Sergeant Yohwa in Rebel Camp.","Complete An Acquaintance in Southshore before visiting Dibbs."],hc=["Start The Vile Reef with Kin'weelay.","Finish Locating the Lost City before taking the dungeon quests."];
+ d.chains={"Magics of the Drowned City":ac,"Take Two With Water":ac,"The Drowned City":hc,"The Only Good Brinescale...":hc};
+ d.dontMiss=[...(d.dontMiss||[]),["Tablets of I'lalai","Quest objective","Look after Zul'Alai, near the pirate skull, near Var'Taka and near Min'loth."]];
+ d.partial=false;
+ d=by("krol-dok-stronghold");d.prepLevel=38;
+ d.a=[["Eye of Mugg","Demar Brant, Riverglades 66.7,81.0","Loot eye from Overlord Mugg"],["Tome of Twilight","Ashe Amberhall, Riverglades 66.6,81.0","Loot tome from Nar'gurk"],["Twilight Mementos","Sergeant Riftan, Riverglades 30.6,49.0","Collect Twilight Bangles"],["Vengeance of the Highborne","Ranath Nightstride, Alterac 17.8,66.0","Defeat Zalfan Moonshadow near Nar'gurk"],["Krol'dok Moulding","Tunk, inside by blacksmith area","Return moulding to Alphonse Dumas at Farholde Keep"]];
+ d.h=[["Eye of Mugg","Krom'rosh, Riverglades 59.4,45.5","Loot eye from Overlord Mugg"],["Tome of Twilight","Tran'gul, Riverglades 59.4,44.0","Loot tome from Nar'gurk"],["A Token of Vengeance","Da'grosh, Riverglades 33.4,38.0","Collect Cultist Ears"],["Krol'dok Moulding","Tunk, inside by blacksmith area","Return moulding to Kreza Darkthorn at Rog'mar"]];
+ d.questLevels={"Eye of Mugg":40,"Tome of Twilight":39,"Twilight Mementos":38,"Vengeance of the Highborne":38,"A Token of Vengeance":38,"Krol'dok Moulding":38};
+ // Shared quest titles have faction-specific prerequisite directions in the same checklist.
+ d.chains={"Eye of Mugg":["Alliance: loot Field Marshal's Log from Twilight mobs, complete chain through Bring Me His Head.","Horde: start Show Them How It's Done with Krom'rosh; finish It Is Time, Brother..."],"Tome of Twilight":["Alliance: Scraps of Knowledge through A Small Favor.","Horde: Show Them How It's Done through It Is Time, Brother..."],"Twilight Mementos":["Alliance: Field Marshal's Log through Bring Me His Head."],"A Token of Vengeance":["Horde: Show Them How It's Done through Bring Me His Head."]};
+ d.dontMiss=[...(d.dontMiss||[]),["Krol'dok Compound Key","Access","Moulding follow-up requires 12 Iron Bars and 4 Thick Leather. Bring materials for the upper stronghold access chain."]];
+ d.partial=true;
+ d=by("uldaman");
+ d.a.find(q=>q[0]==="A Sign of Hope")[1]="Prospector Ryedol, Badlands 53.4,43.2";
+ d.a.find(q=>q[0]==="A Sign of Hope")[2]="Find Hammertoe Grez in entrance tunnels";
+ d.a.find(q=>q[0]==="The Lost Dwarves")[1]="Prospector Stormpike, Ironforge 74.2,12.0";
+ d.a.find(q=>q[0]==="Reclaimed Treasures")[1]="Krom Stoutarm, Ironforge 74.2,9.6";
+ for(const q of [["Agmond's Fate","Prospector Ironband, Loch Modan 65.8,65.6","Collect urns from troggs"],["The Lost Tablets of Will","Advisor Belgrum, Ironforge 77.2,10.0","Tablet behind Galgann Firehammer"],["Uldaman Reagent Run","Ghak Healtouch, Loch Modan 37.0,49.2","Collect fungus caps in exterior tunnels"],["Solution to Doom","Theldurin the Lost, Badlands 51.6,76.6","Tablet in outer cave chest"],["The Platinum Discs","Vault after Archaedas","Talk to the Discs of Norgannon and follow turn-ins"]])if(!d.a.some(r=>r[0]===q[0]))d.a.push(q);
+ d.questLevels={...d.questLevels,"The Lost Dwarves":35,"A Sign of Hope":35,"Agmond's Fate":30,"The Shattered Necklace":37,"Reclaimed Treasures":33,"The Lost Tablets of Will":35,"Uldaman Reagent Run":38,"Solution to Doom":30,"The Platinum Discs":40};
+ d.chains={...d.chains,"Agmond's Fate":["Ironband Wants You! through Murdaloc."],"The Lost Tablets of Will":["A Sign of Hope chain through An Ambassador of Evil."],"Uldaman Reagent Run":["Complete Badlands Reagent Run."],"The Shattered Necklace":["Return necklace to Talvash del Kissel; bring 5 Silver Bars.","Back to Uldaman: find slain paladin; collect gems and turn in before Archaedas."]};
+ d.partial=true;
+})();
