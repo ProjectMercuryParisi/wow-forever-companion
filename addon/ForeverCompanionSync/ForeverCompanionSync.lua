@@ -4,6 +4,7 @@ local ready = false
 local pending = false
 local inWorld = false
 local closing = false
+local trainerOpen = false
 local function quote(s)
   return '"' .. tostring(s or ""):gsub('[%z\1-\31\\"]', function(c)
     if c == '"' then return '\\"' end
@@ -149,11 +150,15 @@ local function recipes(c)
     if api.GetBaseProfessionInfo then local p=api.GetBaseProfessionInfo(); if type(p)=="table" then profession=p.professionName end end
     if not profession and api.GetTradeSkillLine then local _,name=api.GetTradeSkillLine(); profession=name end
     if not profession or profession=="" or profession=="UNKNOWN" then return end
-    local out={}
+    local out,unlearned={},{}
     for _,id in pairs(api.GetAllRecipeIDs() or {}) do
       local r=api.GetRecipeInfo(id)
-      if r and r.learned and r.name then
-        local row={id=id,name=r.name,learned=true,difficulty=r.relativeDifficulty,reagents={}}
+      if r and type(r.learned)=="boolean" and r.name then
+        local row={id=id,name=r.name,learned=r.learned,difficulty=r.relativeDifficulty,reagents={}}
+        if not r.learned then
+          if type(r.source)=="string" then row.source=r.source end
+          if api.GetRecipeSourceText then local ok,s=pcall(api.GetRecipeSourceText,id); if ok and type(s)=="string" then row.source=s end end
+        end
         if api.GetRecipeSchematic then
           local s=api.GetRecipeSchematic(id,false)
           if s then
@@ -178,11 +183,12 @@ local function recipes(c)
             row.reagents[tostring(i)]={quantity=qty,alternatives={["1"]={id=itemID,name=name}},required=true}
           end
         end
-        out[tostring(id)]=row
+        if row.learned then out[tostring(id)]=row else unlearned[tostring(id)]=row end
       end
     end
-    if next(out) then
-      c.recipes=c.recipes or {}; c.recipes[profession]={items=out,updatedAt=time()}; return true
+    if next(out) then c.recipes=c.recipes or {}; c.recipes[profession]={items=out,updatedAt=time()} end
+    if next(out) or next(unlearned) then
+      c.recipeCatalogue=c.recipeCatalogue or {}; c.recipeCatalogue[profession]={items=unlearned,updatedAt=time()}; return true
     end
   elseif GetTradeSkillLine and GetNumTradeSkills and GetTradeSkillInfo then
     local profession=GetTradeSkillLine()
@@ -205,6 +211,30 @@ local function recipes(c)
       end
     end
     if next(out) then c.recipes=c.recipes or {};c.recipes[profession]={items=out,updatedAt=time()};return true end
+  end
+end
+
+-- Record training availability from the actual trainer, without altering filters or buying anything.
+local function trainerSnapshot(c)
+  if not trainerOpen or not GetNumTrainerServices or not GetTrainerServiceInfo or not GetTrainerServiceSkillReq then return end
+  local trainer=UnitName("npc") or UnitName("target")
+  if not trainer or trainer=="" then return end
+  local rows={}
+  for i=1,GetNumTrainerServices() do
+    local name,_,status=GetTrainerServiceInfo(i)
+    if name and (status=="available" or status=="unavailable" or status=="used") then
+      local profession,skill=GetTrainerServiceSkillReq(i)
+      if type(profession)=="string" and type(skill)=="number" and skill>=0 then
+        local cost=GetTrainerServiceCost and GetTrainerServiceCost(i)
+        rows[profession..":"..name]={name=name,profession=profession,requiredSkill=skill,status=status,cost=type(cost)=="number" and cost or nil}
+      end
+    end
+  end
+  if next(rows) then
+    local key=(GetZoneText and GetZoneText() or "")..":"..trainer
+    c.trainers=c.trainers or {}
+    c.trainers[key]={name=trainer,zone=GetZoneText and GetZoneText(),updatedAt=time(),items=rows}
+    return true
   end
 end
 
@@ -274,6 +304,10 @@ local function scan()
   for k,v in pairs(old.capabilities or {}) do c.capabilities[k]=v end
   c.recipes={}
   for k,v in pairs(old.recipes or {}) do c.recipes[k]=v end
+  c.recipeCatalogue={}
+  for k,v in pairs(old.recipeCatalogue or {}) do c.recipeCatalogue[k]=v end
+  c.trainers={}
+  for k,v in pairs(old.trainers or {}) do c.trainers[k]=v end
   c.name=name; c.realm=realm; c.level=level
   c.race=UnitRace("player"); c.class=UnitClass("player"); c.faction=UnitFactionGroup("player")
   c.goldCopper=money; c.updatedAt=time()
@@ -300,6 +334,7 @@ local function scan()
   end
   optional(c,"talents",talents)
   optional(c,"recipeScan",function() return recipes(c) end)
+  if trainerOpen then optional(c,"trainerScan",function() return trainerSnapshot(c) end) end
   for _,entry in pairs(gear) do
     local ok,stats=pcall(function()
       if C_Item and C_Item.GetItemStats then return C_Item.GetItemStats(entry.link) end
@@ -358,13 +393,16 @@ frame:SetScript("OnEvent",function(self,event,arg)
     ready=true
   elseif event=="BANKFRAME_OPENED" then bankOpen=true; safeScan()
   elseif event=="BANKFRAME_CLOSED" then bankOpen=false; schedule()
+  elseif event=="TRAINER_SHOW" then trainerOpen=true; schedule()
+  elseif event=="TRAINER_CLOSED" then trainerOpen=false
+  elseif event=="TRAINER_UPDATE" then if trainerOpen then schedule() end
   elseif event=="PLAYER_ENTERING_WORLD" then inWorld=true; closing=false; schedule()
-  elseif event=="PLAYER_LEAVING_WORLD" then inWorld=false; bankOpen=false
-  elseif event=="PLAYER_LOGOUT" then closing=true; inWorld=false; bankOpen=false
+  elseif event=="PLAYER_LEAVING_WORLD" then inWorld=false; bankOpen=false; trainerOpen=false
+  elseif event=="PLAYER_LOGOUT" then closing=true; inWorld=false; bankOpen=false; trainerOpen=false
   elseif event=="GET_ITEM_INFO_RECEIVED" then if arg then schedule() end
   else schedule() end
 end)
-for _,event in ipairs({"ADDON_LOADED","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT","BAG_UPDATE","BAG_UPDATE_DELAYED","BANKFRAME_OPENED","BANKFRAME_CLOSED","PLAYERBANKSLOTS_CHANGED","PLAYERBANKBAGSLOTS_CHANGED","PLAYER_EQUIPMENT_CHANGED","PLAYER_MONEY","PLAYER_LEVEL_UP","SKILL_LINES_CHANGED","CHAT_MSG_SKILL","QUEST_LOG_UPDATE","QUEST_TURNED_IN","PLAYER_XP_UPDATE","UPDATE_EXHAUSTION","PLAYER_TALENT_UPDATE","CHARACTER_POINTS_CHANGED","TRADE_SKILL_SHOW","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_DATA_SOURCE_CHANGED","TRADE_SKILL_UPDATE","TRADE_SKILL_CLOSE","GET_ITEM_INFO_RECEIVED"}) do pcall(frame.RegisterEvent,frame,event) end
+for _,event in ipairs({"ADDON_LOADED","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT","BAG_UPDATE","BAG_UPDATE_DELAYED","BANKFRAME_OPENED","BANKFRAME_CLOSED","PLAYERBANKSLOTS_CHANGED","PLAYERBANKBAGSLOTS_CHANGED","PLAYER_EQUIPMENT_CHANGED","PLAYER_MONEY","PLAYER_LEVEL_UP","SKILL_LINES_CHANGED","CHAT_MSG_SKILL","QUEST_LOG_UPDATE","QUEST_TURNED_IN","PLAYER_XP_UPDATE","UPDATE_EXHAUSTION","PLAYER_TALENT_UPDATE","CHARACTER_POINTS_CHANGED","TRADE_SKILL_SHOW","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_DATA_SOURCE_CHANGED","TRADE_SKILL_UPDATE","TRADE_SKILL_CLOSE","TRAINER_SHOW","TRAINER_UPDATE","TRAINER_CLOSED","GET_ITEM_INFO_RECEIVED"}) do pcall(frame.RegisterEvent,frame,event) end
 SLASH_FOREVERCOMPANIONSYNC1="/fcs"
 SlashCmdList["FOREVERCOMPANIONSYNC"]=function()
   if safeScan() then
