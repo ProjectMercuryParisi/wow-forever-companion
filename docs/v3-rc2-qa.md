@@ -38,3 +38,17 @@ Audit date: 2026-12-29. Release decision: retain RC2 pending the acceptance gate
 6. Test all populated dashboard recommendations against the verified inputs above. Promote one highest-confidence action with a specific next step, and defer lower-confidence suggestions.
 
 Character and account data were used read-only for local checks. Test fixture data used for state changes was synthetic or transient. No private snapshots or character details are included in this report.
+
+## Development follow-up — realm safeguards (2026-12-29)
+
+Code: [3e8da7f](https://github.com/ProjectMercuryParisi/wow-forever-companion/commit/3e8da7f04c28e6432f1e23b0b99d8da1c2f5b0d4).
+
+- QA-01: Implemented conservative browser-side realm eligibility. Unknown or conflicting realm evidence blocks cross-profile material allocations, gear/craft suggestions, shared market quotes and new alt orders. Own-stock and own-price use remains available. Duplicate display names block automatic cross-profile transfers. Existing order/checklist data is preserved.
+- Added per-profile local realm confirmation in Roster → Characters, with explicit confirmation and conflict rejection. No realm is inferred from a blank value. This is a user-attested workaround, not reliable addon realm capture.
+- Unique existing blank-realm aliases can still receive blank-realm snapshots. A migration to a named realm requires compatible recorded or locally confirmed realm evidence; ambiguous/conflicting imports are skipped with recovery instructions, not silently merged or duplicated. Same-name characters on different realms require explicit identity resolution; the current implementation deliberately skips ambiguous imports.
+- QA-02: Inventory now displays recorded capture capabilities, trainer/talent record counts and available timestamps. This does not fix missing API data; addon instrumentation and in-game capture remain open.
+- Updated sync instructions: automatic event capture; /fcs is optional for diagnostics, and logout or /reload persists SavedVariables.
+
+**Development regression evidence:** 12 synthetic assertions passed (blank/same/different/conflicting realms, faction, known binding, duplicate names, retained blank alias, rejected conflicting snapshot, explicitly confirmed migration, retained alias after migration, JSON backup preservation). 478 simulated view renders passed. No private character data was used or committed.
+
+**Retest required:** verify the deployed changes, confirm actual realms on isolated populated profiles, test real file connection and automatic update after logout, test a populated backup export/import round trip, test duplicate merge and restoration, exercise the full order lifecycle in the browser, and obtain real addon realm/trainer/talent diagnostics. QA-01 is code-fixed for the transfer guard but not fully accepted; QA-02 and QA-07 remain open. Stable release remains blocked.
