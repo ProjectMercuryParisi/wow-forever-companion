@@ -5,24 +5,8 @@ local pending = false
 local inWorld = false
 local closing = false
 local trainerOpen = false
-local function quote(s)
-  return '"' .. tostring(s or ""):gsub('[%z\1-\31\\"]', function(c)
-    if c == '"' then return '\\"' end
-    if c == '\\' then return '\\\\' end
-    return string.format("\\u%04x", string.byte(c))
-  end) .. '"'
-end
-local function json(v)
-  local t = type(v)
-  if t == "string" then return quote(v) end
-  if t == "number" then return tostring(v) end
-  if t == "boolean" then return v and "true" or "false" end
-  if t ~= "table" then return "null" end
-  local a = {}
-  for k,x in pairs(v) do a[#a+1] = quote(k)..":"..json(x) end
-  table.sort(a)
-  return "{"..table.concat(a,",").."}"
-end
+local recipeDirty = true
+local lastRecipeScan = -10
 local function identity()
   local name = UnitName("player")
   local realm = GetRealmName()
@@ -285,6 +269,7 @@ local function enrich(c)
     end
   end
 end
+local safeScan
 local function scan()
   if not ready or not inWorld or closing then return false end
   local key,name,realm=identity()
@@ -332,7 +317,16 @@ local function scan()
     c.completedQuests=old.completedQuests; c.completedQuestsAt=old.completedQuestsAt; c.capabilities.completedQuests="retained"
   end
   optional(c,"talents",talents)
-  optional(c,"recipeScan",function() return recipes(c) end)
+  -- Recipe lists are expensive; refresh on profession events, not every bag or XP event.
+  local now=GetTime and GetTime() or time()
+  if recipeDirty and now-lastRecipeScan>=2 then
+    lastRecipeScan=now
+    optional(c,"recipeScan",function() return recipes(c) end)
+    recipeDirty=c.capabilities.recipeScan~="captured"
+  elseif recipeDirty and C_Timer and C_Timer.After and not pending then
+    pending=true
+    C_Timer.After(math.max(0.1,2-(now-lastRecipeScan)),function() pending=false; if ready and inWorld and not closing and recipeDirty then safeScan() end end)
+  end
   if trainerOpen then optional(c,"trainerScan",function() return trainerSnapshot(c) end) end
   for _,entry in pairs(gear) do
     local ok,stats=pcall(function()
@@ -368,11 +362,12 @@ local function scan()
   local staged={}
   for k,v in pairs(db.characters) do staged[k]=v end
   staged[key]=c
-  local export=json({schema=1,characters=staged})
-  db.characters=staged; db.exportJSON=export
+  -- WoW already serializes SavedVariables. Do not duplicate the roster as JSON.
+  -- The Companion website reads this declarative Lua table without executing it.
+  db.characters=staged; db.format=2; db.exportJSON=nil
   return true
 end
-local function safeScan()
+safeScan=function()
   local ok,result=pcall(scan)
   if not ok then print("FCS scan error: "..tostring(result)) end
   return ok and result==true
@@ -395,15 +390,18 @@ frame:SetScript("OnEvent",function(self,event,arg)
   elseif event=="TRAINER_SHOW" then trainerOpen=true; schedule()
   elseif event=="TRAINER_CLOSED" then trainerOpen=false
   elseif event=="TRAINER_UPDATE" then if trainerOpen then schedule() end
-  elseif event=="PLAYER_ENTERING_WORLD" then inWorld=true; closing=false; schedule()
+  elseif event=="PLAYER_ENTERING_WORLD" then inWorld=true; closing=false; recipeDirty=true; lastRecipeScan=-10; schedule()
   elseif event=="PLAYER_LEAVING_WORLD" then inWorld=false; bankOpen=false; trainerOpen=false
   elseif event=="PLAYER_LOGOUT" then closing=true; inWorld=false; bankOpen=false; trainerOpen=false
   elseif event=="GET_ITEM_INFO_RECEIVED" then if arg then schedule() end
+  elseif event=="TRADE_SKILL_SHOW" or event=="TRADE_SKILL_LIST_UPDATE" or event=="TRADE_SKILL_DATA_SOURCE_CHANGED" or event=="TRADE_SKILL_UPDATE" or event=="SKILL_LINES_CHANGED" or event=="CHAT_MSG_SKILL" then recipeDirty=true; schedule()
+  elseif event=="TRADE_SKILL_CLOSE" then recipeDirty=false; schedule()
   else schedule() end
 end)
 for _,event in ipairs({"ADDON_LOADED","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT","BAG_UPDATE","BAG_UPDATE_DELAYED","BANKFRAME_OPENED","BANKFRAME_CLOSED","PLAYERBANKSLOTS_CHANGED","PLAYERBANKBAGSLOTS_CHANGED","PLAYER_EQUIPMENT_CHANGED","PLAYER_MONEY","PLAYER_LEVEL_UP","SKILL_LINES_CHANGED","CHAT_MSG_SKILL","QUEST_LOG_UPDATE","QUEST_TURNED_IN","PLAYER_XP_UPDATE","UPDATE_EXHAUSTION","PLAYER_TALENT_UPDATE","CHARACTER_POINTS_CHANGED","TRADE_SKILL_SHOW","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_DATA_SOURCE_CHANGED","TRADE_SKILL_UPDATE","TRADE_SKILL_CLOSE","TRAINER_SHOW","TRAINER_UPDATE","TRAINER_CLOSED","GET_ITEM_INFO_RECEIVED"}) do pcall(frame.RegisterEvent,frame,event) end
 SLASH_FOREVERCOMPANIONSYNC1="/fcs"
 SlashCmdList["FOREVERCOMPANIONSYNC"]=function()
+  recipeDirty=true; lastRecipeScan=-10
   if safeScan() then
     print("FCS: snapshot captured. Open your bank to include bank items, then /reload or log out to save.")
   else print("FCS: scan not ready; last valid snapshot retained. Try again while fully in the world.") end
