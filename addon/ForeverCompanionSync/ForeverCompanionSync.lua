@@ -399,10 +399,155 @@ frame:SetScript("OnEvent",function(self,event,arg)
   else schedule() end
 end)
 for _,event in ipairs({"ADDON_LOADED","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","PLAYER_LOGOUT","BAG_UPDATE","BAG_UPDATE_DELAYED","BANKFRAME_OPENED","BANKFRAME_CLOSED","PLAYERBANKSLOTS_CHANGED","PLAYERBANKBAGSLOTS_CHANGED","PLAYER_EQUIPMENT_CHANGED","PLAYER_MONEY","PLAYER_LEVEL_UP","SKILL_LINES_CHANGED","CHAT_MSG_SKILL","QUEST_LOG_UPDATE","QUEST_TURNED_IN","PLAYER_XP_UPDATE","UPDATE_EXHAUSTION","PLAYER_TALENT_UPDATE","CHARACTER_POINTS_CHANGED","TRADE_SKILL_SHOW","TRADE_SKILL_LIST_UPDATE","TRADE_SKILL_DATA_SOURCE_CHANGED","TRADE_SKILL_UPDATE","TRADE_SKILL_CLOSE","TRAINER_SHOW","TRAINER_UPDATE","TRAINER_CLOSED","GET_ITEM_INFO_RECEIVED"}) do pcall(frame.RegisterEvent,frame,event) end
+
+-- Read-only interoperability. Route searches run only at the player's explicit request.
+-- ShortestPathForever does the search under its own frame budget.
+local routeOwner="ForeverCompanionSync"
+local routeSequence=0
+local cancelRoute=nil
+local function finite(v) return type(v)=="number" and v==v and v>-math.huge and v<math.huge end
+local function place(map,x,y)
+  if not finite(map) or map<1 or map%1~=0 or not finite(x) or not finite(y) or x<0 or x>1 or y<0 or y>1 then return nil end
+  return {map=map,x=x,y=y}
+end
+local function location()
+  if not C_Map or not C_Map.GetBestMapForUnit or not C_Map.GetPlayerMapPosition then return nil end
+  local m=C_Map.GetBestMapForUnit("player")
+  if not m then return nil end
+  local p=C_Map.GetPlayerMapPosition(m,"player")
+  if not p or not p.GetXY then return nil end
+  local x,y=p:GetXY()
+  local r=place(m,x,y)
+  if not r then return nil end
+  r.zone=GetZoneText and GetZoneText()
+  r.subzone=GetSubZoneText and GetSubZoneText()
+  r.hearth=GetBindLocation and GetBindLocation()
+  r.speed=GetUnitSpeed and GetUnitSpeed("player")
+  r.updatedAt=time()
+  return r
+end
+local function spfAPI()
+  local a=ShortestPathForever and ShortestPathForever.API
+  if type(a)=="table" and (a.version==1 or a.version==2) then return a end
+end
+local function travelRecord()
+  if not ready or not inWorld or closing then return nil end
+  local k=identity()
+  local db=ForeverCompanionSyncDB
+  local c=k and db and db.characters and db.characters[k]
+  if not c then return nil end
+  c.travel=type(c.travel)=="table" and c.travel or {}
+  return c.travel,c
+end
+local function cleanPoint(p)
+  if type(p)~="table" then return nil end
+  local r=place(p.map,p.x,p.y)
+  if r and type(p.title)=="string" then r.title=p.title:sub(1,160) end
+  return r
+end
+local function cleanLegs(legs)
+  local out={}
+  for i=1,math.min(type(legs)=="table" and #legs or 0,80) do
+    local l=legs[i]
+    if type(l)=="table" then
+      out[#out+1]={mode=type(l.mode)=="string" and l.mode:sub(1,40) or "unknown",text=type(l.text)=="string" and l.text:sub(1,320) or (type(l.to)=="string" and l.to:sub(1,320) or ""),seconds=finite(l.seconds) and math.max(0,l.seconds) or nil,from=cleanPoint(l.from),to=cleanPoint(l.to),newFlightPath=type(l.newFlightPath)=="boolean" and l.newFlightPath or nil}
+    end
+  end
+  return out
+end
+local function captureTravel()
+  local t=travelRecord()
+  if not t then return end
+  local ok,p=pcall(location)
+  if ok and p then t.position=p end
+  local api=spfAPI()
+  t.provider={status=api and "available" or "not available",version=api and api.version,minor=api and api.minor,canPlan=api and type(api.PlanRoute)=="function" or false,canGuide=api and type(api.Navigate)=="function" or false,updatedAt=time()}
+  if api and type(api.Journey)=="function" then
+    local good,j,why=pcall(api.Journey)
+    if good and type(j)=="table" and finite(j.secondsLeft) then
+      t.journey={status="captured",goal=cleanPoint(j.goal),seconds=math.max(0,j.secondsLeft),legs=cleanLegs(j.legs),guided=j.guided==true,updatedAt=time()}
+    else t.journey={status=good and tostring(why or "unavailable") or "error",updatedAt=time()} end
+  else t.journey={status="not available",updatedAt=time()} end
+  t.updatedAt=time()
+end
+local function captureTaxi()
+  local t=travelRecord()
+  if not t or not NumTaxiNodes or not TaxiNodeName or not TaxiNodeGetType then return end
+  local ok,n=pcall(NumTaxiNodes)
+  if not ok or not finite(n) or n<1 then return end
+  t.flightPoints=type(t.flightPoints)=="table" and t.flightPoints or {}
+  for i=1,math.min(n,300) do
+    local yes,kind=pcall(TaxiNodeGetType,i)
+    if yes and (kind=="CURRENT" or kind=="REACHABLE") then
+      local valid,name=pcall(TaxiNodeName,i)
+      if valid and type(name)=="string" and name~="" then t.flightPoints[name]={status=kind,seenAt=time()} end
+    end
+  end
+  t.flightPointsAt=time(); t.updatedAt=time()
+end
+local function routeArgs(msg)
+  local m,x,y,title=msg:match("^%s*(%d+)%s+([%d.]+)%s+([%d.]+)%s*(.-)%s*$")
+  local p=place(tonumber(m), (tonumber(x) or -1)/100, (tonumber(y) or -1)/100)
+  if p then p.title=title~="" and title:sub(1,120) or "Companion destination" end
+  return p
+end
+local function requestRoute(msg)
+  local p=routeArgs(msg or "")
+  if not p then print("FCS: /fcroute mapID x y [label] (x/y are 0-100).");return end
+  local t=travelRecord()
+  if not t then print("FCS: wait until the character snapshot is ready.");return end
+  local api=spfAPI()
+  if not api or type(api.PlanRoute)~="function" then print("FCS: install/update Shortest Path Forever (PlanRoute API required).");return end
+  if InCombatLockdown and InCombatLockdown() then print("FCS: request a route outside combat.");return end
+  routeSequence=routeSequence+1
+  local sequence=routeSequence
+  if cancelRoute then pcall(cancelRoute);cancelRoute=nil end
+  local key=identity()
+  local ok,origin=pcall(location)
+  t.estimate={status="pending",goal=p,origin=ok and origin or nil,requestedAt=time(),updatedAt=time()}
+  t.updatedAt=time()
+  local function finish(route,why)
+    if sequence~=routeSequence or not inWorld or closing or identity()~=key then return end
+    cancelRoute=nil
+    local current=travelRecord()
+    if not current then return end
+    local result={goal=p,origin=ok and origin or nil,updatedAt=time(),status="unavailable"}
+    if type(route)=="table" and finite(route.seconds) and route.seconds>=0 then
+      result.status="captured";result.seconds=route.seconds;result.legs=cleanLegs(route.legs)
+      if type(route.navVersion)=="string" then result.navVersion=route.navVersion:sub(1,120) end
+    else result.reason=tostring(why or "unavailable"):sub(1,100) end
+    current.estimate=result;current.updatedAt=time()
+    if result.status=="captured" then print("FCS: route estimate saved ("..math.floor(result.seconds+0.5).."s). /reload or log out to sync.") else print("FCS: route unavailable: "..result.reason) end
+  end
+  local started,cancel,why=pcall(api.PlanRoute,routeOwner,"player",p,finish)
+  if started and type(cancel)=="function" then cancelRoute=cancel else finish(nil,started and why or "API error") end
+end
+local function guideRoute(msg)
+  local p=routeArgs(msg or "")
+  if not p then print("FCS: /fcgo mapID x y [label] (x/y are 0-100).");return end
+  local api=spfAPI()
+  if not api or type(api.Navigate)~="function" then print("FCS: Shortest Path Forever navigation unavailable.");return end
+  local ok,accepted,why=pcall(api.Navigate,routeOwner,p.map,p.x,p.y,p.title)
+  print(ok and accepted==true and "FCS: guidance started." or "FCS: guidance refused: "..tostring(ok and why or "API error"))
+end
+local travelFrame=CreateFrame("Frame")
+travelFrame:SetScript("OnEvent",function(_,event)
+  if event=="TAXIMAP_OPENED" then pcall(captureTaxi)
+  elseif event=="PLAYER_LOGOUT" then routeSequence=routeSequence+1;if cancelRoute then pcall(cancelRoute);cancelRoute=nil end
+  else pcall(captureTravel) end
+end)
+for _,event in ipairs({"TAXIMAP_OPENED","ZONE_CHANGED_NEW_AREA","ZONE_CHANGED","PLAYER_LOGOUT"}) do pcall(travelFrame.RegisterEvent,travelFrame,event) end
+if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(15,function() pcall(captureTravel) end) end
+SLASH_FOREVERCOMPANIONROUTE1="/fcroute"
+SlashCmdList["FOREVERCOMPANIONROUTE"]=requestRoute
+SLASH_FOREVERCOMPANIONGUIDE1="/fcgo"
+SlashCmdList["FOREVERCOMPANIONGUIDE"]=guideRoute
+
 SLASH_FOREVERCOMPANIONSYNC1="/fcs"
 SlashCmdList["FOREVERCOMPANIONSYNC"]=function()
   recipeDirty=true; lastRecipeScan=-10
   if safeScan() then
+    pcall(captureTravel)
     print("FCS: snapshot captured. Open your bank to include bank items, then /reload or log out to save.")
   else print("FCS: scan not ready; last valid snapshot retained. Try again while fully in the world.") end
 end
