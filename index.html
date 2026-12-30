@@ -73,6 +73,20 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 document.addEventListener("change",e=>{if(e.target.dataset.budget){char()[e.target.dataset.budget+"Budget"]=Math.max(0,Math.min(999,Math.floor(Number(e.target.value)||0)));render()}});
 
 
+// Parse only the declarative SavedVariables table; never execute Lua.
+function parseNativeFCS(text){
+  if(text.length>32000000)throw Error("SavedVariables file exceeds the 32 MB import limit.");
+  let i=0,nodes=0;
+  const fail=()=>{throw Error("Invalid or unsupported FCS SavedVariables table near character "+i+".")};
+  function ws(){while(i<text.length){if(/\s/.test(text[i])){i++;continue}if(text.startsWith("--",i)){const end=text.indexOf("\n",i+2);i=end<0?text.length:end+1;continue}break}}
+  function take(s){ws();if(!text.startsWith(s,i))fail();i+=s.length}
+  function str(){const q=text[i++];let start=i,parts=[];while(i<text.length){const c=text[i++];if(c===q){parts.push(text.slice(start,i-1));return parts.join("")}if(c!=="\\")continue;parts.push(text.slice(start,i-1));const e=text[i++];if(e===undefined)fail();if(/[0-9]/.test(e)){let d=e;while(d.length<3&&/[0-9]/.test(text[i]||""))d+=text[i++];const v=Number(d);if(v>255)fail();parts.push(String.fromCharCode(v))}else if(e==="\r"||e==="\n"){if(e==="\r"&&text[i]==="\n")i++;parts.push("\n")}else if(e==="z"){while(i<text.length&&/\s/.test(text[i]))i++}else if(e==="x"){const hex=text.slice(i,i+2);if(!/^[0-9a-f]{2}$/i.test(hex))fail();parts.push(String.fromCharCode(parseInt(hex,16)));i+=2}else{const map={a:"\x07",b:"\b",f:"\f",n:"\n",r:"\r",t:"\t",v:"\x0b",'\\':'\\','"':'"',"'":"'"};if(!Object.prototype.hasOwnProperty.call(map,e))fail();parts.push(map[e])}start=i}fail()}
+  function atom(re){re.lastIndex=i;const m=re.exec(text);if(!m)fail();i=re.lastIndex;return m[0]}
+  const name=/[A-Za-z_][A-Za-z0-9_]*/y,num=/[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/y;
+  function value(depth){ws();if(++nodes>1500000||depth>64)fail();const c=text[i];if(c==='"'||c==="'")return str();if(c==="{"){i++;const out=Object.create(null);let index=1;ws();while(text[i]!=="}"){let key,v;if(text[i]==="["){i++;key=value(depth+1);if(typeof key!=="string"&&typeof key!=="number")fail();take("]");take("=");v=value(depth+1)}else{const at=i;if(/[A-Za-z_]/.test(text[i]||"")){const k=atom(name);ws();if(text[i]==="="){i++;key=k;v=value(depth+1)}else{i=at;key=index++;v=value(depth+1)}}else{key=index++;v=value(depth+1)}}if(v!==null)out[String(key)]=v;else delete out[String(key)];ws();if(text[i]===","||text[i]===";"){i++;ws()}else if(text[i]!=="}")fail()}i++;return out}if(/[+\-.0-9]/.test(c||"")){const v=Number(atom(num));if(!Number.isFinite(v))fail();return v}const k=atom(name);if(k==="true")return true;if(k==="false")return false;if(k==="nil")return null;fail()}
+  take("ForeverCompanionSyncDB");take("=");const db=value(0);ws();if(text[i]===";"){i++;ws()}if(i!==text.length||!db||typeof db!=="object"||!db.characters||typeof db.characters!=="object")fail();return {schema:1,characters:db.characters};
+}
+
 function parseFCS(text){
   const match=text.match(/(?:\["exportJSON"\]|exportJSON)\s*=\s*"((?:\\.|[^"\\])*)"/);
   let data;
@@ -80,7 +94,7 @@ function parseFCS(text){
   else if(match){
     const raw=match[1].replace(/\\(\d{1,3}|.)/gs,(_,c)=>/^\d+$/.test(c)?String.fromCharCode(Number(c)):({n:"\n",r:"\r",t:"\t",'"':'"',"\\":"\\"}[c]??c));
     data=JSON.parse(raw);
-  }else throw Error("No FCS export found. Open WoW, run /fcs, then /reload and select ForeverCompanionSync.lua.");
+  }else data=parseNativeFCS(text);
   if(data.schema!==1||!data.characters||typeof data.characters!=="object")throw Error("Unsupported snapshot format.");
   return Object.values(data.characters).filter(x=>x&&typeof x.name==="string"&&typeof x.realm==="string"&&Number.isFinite(x.updatedAt));
 }
@@ -138,7 +152,7 @@ function inventoryPanel(){
   const scanned=state.characters.filter(c=>!suspectProfile(c)&&Number.isFinite(c.inventory?.goldCopper));
   const gold=scanned.reduce((n,c)=>n+c.inventory.goldCopper,0);
   const balance=scanned.length?moneyCopper(gold)+(scanned.length<state.characters.length?" (partial)":""):"Not scanned";
-  return '<h3>Forever Companion Sync · Inventory</h3><p class="notice">Install FCS 0.4.2, visit each character’s bank and profession windows, then /reload or log out. Capture is automatic; /fcs is an optional diagnostic. The addon retains the last valid scan. Import the account-level SavedVariables file below. Nothing is uploaded to a server.</p><p><a href="https://github.com/ProjectMercuryParisi/wow-forever-companion/tree/main/addon/ForeverCompanionSync" target="_blank" rel="noopener">Addon source & installation files ↗</a></p><label>Import ForeverCompanionSync.lua or JSON <input id="fcsFile" type="file" accept=".lua,.json,.txt,.bak"></label><div class="toolbar"><button id="connectFCS">Connect local file (Chrome / Edge)</button><button id="refreshFCS">Refresh connected file</button></div><p class="muted">Auto-refresh checks every 20 seconds while this page is visible and permission is granted. Manual import remains available.</p><p id="fcsStatus" role="status"></p>'+captureDiagnostics(char())+'<h3>Account gold: '+balance+'</h3>'+state.characters.map(c=>'<div class="item"><div><b>'+esc(c.name)+'</b><p>Bags: '+esc(date(c.inventory?.bagsAt))+' · Bank: '+esc(date(c.inventory?.bankAt))+'</p><p>'+esc(realmLabel(c))+'</p></div></div>').join("")+'<div class="toolbar"><select id="invFilter"><option value="all">All characters</option>'+state.characters.map((c,i)=>'<option value="'+i+'" '+(invFilter===String(i)?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select><input id="invSearch" placeholder="Search items" value="'+esc(invQuery)+'"></div><div id="invTable">'+inventoryTable()+'</div>';
+  return '<h3>Forever Companion Sync · Inventory</h3><p class="notice">Install FCS 0.4.3, visit each character’s bank and profession windows, then /reload or log out. Capture is automatic; /fcs is an optional diagnostic. The addon retains the last valid scan. Import the account-level SavedVariables file below. Nothing is uploaded to a server.</p><p><a href="https://github.com/ProjectMercuryParisi/wow-forever-companion/tree/main/addon/ForeverCompanionSync" target="_blank" rel="noopener">Addon source & installation files ↗</a></p><label>Import ForeverCompanionSync.lua or JSON <input id="fcsFile" type="file" accept=".lua,.json,.txt,.bak"></label><div class="toolbar"><button id="connectFCS">Connect local file (Chrome / Edge)</button><button id="refreshFCS">Refresh connected file</button></div><p class="muted">Auto-refresh checks every 20 seconds while this page is visible and permission is granted. Manual import remains available.</p><p id="fcsStatus" role="status"></p>'+captureDiagnostics(char())+'<h3>Account gold: '+balance+'</h3>'+state.characters.map(c=>'<div class="item"><div><b>'+esc(c.name)+'</b><p>Bags: '+esc(date(c.inventory?.bagsAt))+' · Bank: '+esc(date(c.inventory?.bankAt))+'</p><p>'+esc(realmLabel(c))+'</p></div></div>').join("")+'<div class="toolbar"><select id="invFilter"><option value="all">All characters</option>'+state.characters.map((c,i)=>'<option value="'+i+'" '+(invFilter===String(i)?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select><input id="invSearch" placeholder="Search items" value="'+esc(invQuery)+'"></div><div id="invTable">'+inventoryTable()+'</div>';
 }
 document.addEventListener("change",async e=>{
  if(e.target.id==="invFilter"){invFilter=e.target.value;$("invTable").innerHTML=inventoryTable()}
