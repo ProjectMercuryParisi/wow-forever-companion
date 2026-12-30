@@ -52,13 +52,26 @@ local function start(manual)
   lastAttempt=now
   local ids=collect(c)
   local items,i,j,row={},1,1,{}
+  -- Preserve previously read items still relevant to this pass, with their own timestamps.
+  local old=c.tsm
+  for _,id in ipairs(ids) do
+    local previous=old and old.items and old.items[tostring(id)]
+    if type(previous)=="table" then
+      local saved={};for k,v in pairs(previous) do saved[k]=v end
+      saved.readAt=saved.readAt or old.updatedAt
+      items[tostring(id)]=saved
+    end
+  end
+  local function publish(current,status,processed)
+    current.tsm={status=status,updatedAt=time(),processed=processed,target=#ids,items=items}
+  end
   ticker=C_Timer.NewTicker(0.08,function()
     local current,key=snapshot()
     if not current or key~=identity or TSM_API~=api then stop();return end
     if combat() then return end
     local id=ids[i]
     if not id then
-      if next(items) then current.tsm={status="captured",updatedAt=time(),items=items} end
+      publish(current,"captured",#ids)
       stop()
       if manual then print("FCS: TSM capture finished. Log out or /reload to save.") end
       return
@@ -66,7 +79,11 @@ local function start(manual)
     local field=keys[j]
     row[field]=read(api,field,id)
     j=j+1
-    if j>#keys then if next(row) then items[tostring(id)]=row end;i=i+1;j=1;row={} end
+    if j>#keys then
+      if next(row) then row.readAt=time();items[tostring(id)]=row end
+      publish(current,"capturing",i)
+      i=i+1;j=1;row={}
+    end
   end)
   if manual then print("FCS: TSM capture started. It runs in small steps; keep playing outside combat.") end
 end
