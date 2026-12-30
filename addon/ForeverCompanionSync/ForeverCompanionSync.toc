@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Forever Companion Sync
 ## Notes: Read-only inventory snapshots for the Forever Companion website
-## Version: 0.4.3
-## OptionalDeps: Auctionator
+## Version: 0.4.4
+## OptionalDeps: Auctionator, ShortestPathForever
 ## SavedVariables: ForeverCompanionSyncDB
 ForeverCompanionSync.lua
